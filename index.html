@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f3ef;--surface:#fff;--surface2:#f0efe9;--surface3:#e6e4dc;
+  --border:#d4d2c8;--text:#18170e;--text2:#58564a;--text3:#888678;
+  --blue:#1a5cb8;--blue-bg:#e6f0fc;--blue-mid:#2d72d2;
+  --green:#156838;--green-bg:#e3f3ea;--green-mid:#1c9848;
+  --amber:#885000;--amber-bg:#fef2dc;--amber-mid:#c67800;
+  --red:#a81818;--red-bg:#fde8e8;--red-mid:#c82222;
+  --purple:#4e18a0;--purple-bg:#ece8fd;--purple-mid:#6928d8;
+  --teal:#096060;--teal-bg:#ddf4f4;--teal-mid:#0c8888;
+  --radius:7px;--radius-lg:11px;--radius-xl:15px;
+  --shadow:0 1px 3px rgba(0,0,0,.07);--shadow-md:0 4px 16px rgba(0,0,0,.10);
+  --login-grad1:#1a3a6b;--login-grad2:#2d72d2;
+}
+/* DARK THEME */
+body.theme-dark{--bg:#141414;--surface:#1e1e1e;--surface2:#252525;--surface3:#2d2d2d;--border:#333;--text:#f0f0f0;--text2:#aaa;--text3:#777;--blue:#4a9eff;--blue-bg:#1a2840;--blue-mid:#4a9eff;--green:#3dba6e;--green-bg:#0e2a1a;--green-mid:#3dba6e;--amber:#f0a030;--amber-bg:#2a1e08;--amber-mid:#f0a030;--red:#f06060;--red-bg:#2a0e0e;--red-mid:#f06060;--purple:#a06eff;--purple-bg:#1e1030;--purple-mid:#a06eff;--teal:#30c0c0;--teal-bg:#082828;--teal-mid:#30c0c0;--login-grad1:#0a0a18;--login-grad2:#141430}
+/* BLUE THEME */
+body.theme-ocean{--bg:#e8f1fb;--surface:#fff;--surface2:#ddeaf7;--surface3:#ccddf0;--border:#aac8e8;--text:#0a2040;--text2:#2a5080;--text3:#4a80b0;--login-grad1:#0a2a5a;--login-grad2:#1060c0}
+/* GREEN THEME */
+body.theme-forest{--bg:#e8f4ed;--surface:#fff;--surface2:#daeee2;--surface3:#c8e5d2;--border:#a0cfb4;--text:#0a2818;--text2:#1a5830;--text3:#3a8850;--green:#0a7030;--green-bg:#c8f0d8;--green-mid:#0a9040;--login-grad1:#0a2818;--login-grad2:#0a7030}
+/* CHART CSS */
+.chart-bar{display:flex;align-items:flex-end;gap:6px;height:120px;padding:0 4px}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;transition:height .4s ease;min-height:2px}
+.bar-lbl{font-size:9px;color:var(--text3);text-align:center;line-height:1.2}
+.bar-val{font-size:10px;font-weight:800;color:var(--text2)}
+.pie-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.pie-legend{display:flex;flex-direction:column;gap:6px}
+.pie-leg-item{display:flex;align-items:center;gap:6px;font-size:11px}
+.pie-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+/* COMBOBOX */
+.combo-wrap{position:relative}
+.combo-wrap input{width:100%}
+.combo-drop{position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);z-index:200;max-height:160px;overflow-y:auto;box-shadow:var(--shadow-md);display:none}
+.combo-drop.open{display:block}
+.combo-opt{padding:7px 11px;font-size:12px;cursor:pointer;color:var(--text)}
+.combo-opt:hover{background:var(--surface2)}
+/* STATUS CHANGE BUTTON */
+.btn-status{padding:3px 8px;font-size:10px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);cursor:pointer;font-family:inherit;transition:all .12s}
+.btn-status:hover{border-color:var(--blue-mid);color:var(--blue)}
+/* ASSIGNED VIEW MODAL */
+.assigned-list{display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;min-height:100vh}
+/* LOGIN */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:linear-gradient(135deg,var(--login-grad1) 0%,var(--login-grad2) 100%)}
+.login-box{background:var(--surface);border-radius:var(--radius-xl);padding:36px;width:100%;max-width:400px;box-shadow:var(--shadow-md)}
+.login-company{font-size:21px;font-weight:800;color:var(--blue);letter-spacing:-.4px;min-height:26px;margin-bottom:3px;text-align:center}
+.login-sub{font-size:12px;color:var(--text3);text-align:center;margin-bottom:24px}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.role-card{border:2px solid var(--border);border-radius:var(--radius-lg);padding:12px;cursor:pointer;text-align:center;transition:all .15s}
+.role-card:hover{border-color:var(--blue-mid)}
+.role-card.sel{border-color:var(--blue-mid);background:var(--blue-bg)}
+.role-icon{font-size:20px;margin-bottom:4px}
+.role-name{font-weight:600;font-size:12px}
+.role-desc{font-size:10px;color:var(--text3)}
+.fg{display:flex;flex-direction:column;gap:3px;margin-bottom:12px}
+.flabel{font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--text3)}
+.fg input,.fg select,.fg textarea{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border .12s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--blue-mid)}
+textarea{resize:vertical;min-height:68px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 14px;border-radius:var(--radius);font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .13s;font-family:inherit;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--blue-mid);color:#fff;border-color:var(--blue-mid)}
+.btn-primary:hover{opacity:.87}
+.btn-green{background:var(--green-mid);color:#fff;border-color:var(--green-mid)}
+.btn-green:hover{opacity:.87}
+.btn-sm{padding:4px 9px;font-size:11px}
+.btn-block{width:100%}
+.btn-danger{background:var(--red-mid);color:#fff;border-color:var(--red-mid)}
+/* APP */
+#app{display:none;grid-template-columns:210px 1fr;grid-template-rows:52px 1fr;min-height:100vh}
+#app.show{display:grid}
+.topbar{grid-column:1/-1;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:10px;position:sticky;top:0;z-index:100}
+.tb-logo{font-weight:800;font-size:14px;color:var(--blue);cursor:pointer;letter-spacing:-.3px}
+.tb-div{width:1px;height:18px;background:var(--border)}
+.tb-sub{font-size:11px;color:var(--text3);flex:1}
+.tb-user{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2)}
+.av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:var(--blue-bg);color:var(--blue);flex-shrink:0}
+.role-pill{font-size:10px;background:var(--blue-bg);color:var(--blue);padding:1px 7px;border-radius:20px;font-weight:800}
+.logout-btn{font-size:11px;color:var(--text3);cursor:pointer;padding:3px 8px;border-radius:var(--radius);border:1px solid var(--border);background:none;font-family:inherit}
+/* SIDEBAR */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:10px 0;overflow-y:auto;position:sticky;top:52px;height:calc(100vh - 52px)}
+.slbl{font-size:9px;font-weight:800;letter-spacing:.8px;color:var(--text3);padding:10px 12px 3px;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:var(--radius);cursor:pointer;font-size:12px;color:var(--text2);transition:all .12s;margin:1px 5px;user-select:none}
+.nav:hover{background:var(--surface2);color:var(--text)}
+.nav.active{background:var(--blue-bg);color:var(--blue);font-weight:600}
+.nicon{font-size:12px;width:15px;text-align:center;flex-shrink:0}
+.nbadge{margin-left:auto;background:var(--surface3);color:var(--text3);font-size:10px;font-weight:800;padding:1px 6px;border-radius:10px}
+.nav.active .nbadge{background:var(--blue-mid)22;color:var(--blue)}
+.nbadge.red{background:var(--red-bg);color:var(--red)}
+/* MAIN */
+.main{padding:18px 22px;overflow-y:auto}
+.page{display:none}.page.active{display:block}
+.ph{margin-bottom:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pt{font-size:18px;font-weight:800;letter-spacing:-.4px}
+.ps{font-size:11px;color:var(--text3);margin-top:2px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1}
+.sw{position:relative;min-width:150px}
+.sw input{padding-left:26px;width:100%}
+.si{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:11px;pointer-events:none}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:14px}
+.ch{padding:11px 15px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ct{font-size:13px;font-weight:600}
+.cb{padding:14px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{text-align:left;padding:7px 11px;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--text3);background:var(--surface2);border-bottom:1px solid var(--border)}
+tbody td{padding:8px 11px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface2)}
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap}
+.b-blue{background:var(--blue-bg);color:var(--blue)}.b-green{background:var(--green-bg);color:var(--green)}.b-amber{background:var(--amber-bg);color:var(--amber)}.b-red{background:var(--red-bg);color:var(--red)}.b-purple{background:var(--purple-bg);color:var(--purple)}.b-teal{background:var(--teal-bg);color:var(--teal)}.b-gray{background:var(--surface2);color:var(--text2)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+.sc-blue::before{background:var(--blue-mid)}.sc-green::before{background:var(--green-mid)}.sc-amber::before{background:var(--amber-mid)}.sc-red::before{background:var(--red-mid)}
+.slb{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--text3);margin-bottom:4px}
+.sv{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1}
+.ss{font-size:10px;color:var(--text2);margin-top:3px}
+.sv.blue{color:var(--blue)}.sv.green{color:var(--green)}.sv.amber{color:var(--amber)}.sv.red{color:var(--red)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.alert-item{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:7px}
+.adot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.adot.red{background:var(--red-mid)}.adot.amber{background:var(--amber-mid)}.adot.blue{background:var(--blue-mid)}.adot.green{background:var(--green-mid)}
+.atext{font-size:11px;color:var(--text2);flex:1}.atext strong{color:var(--text);font-weight:600}
+.atime{font-size:10px;color:var(--text3);white-space:nowrap}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius-xl);padding:22px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-md)}
+.modal-title{font-size:15px;font-weight:800;margin-bottom:16px;letter-spacing:-.3px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg.full{grid-column:1/-1}
+.faction{display:flex;gap:7px;justify-content:flex-end;margin-top:16px;border-top:1px solid var(--border);padding-top:14px}
+/* SETTINGS */
+.sset{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;margin-bottom:14px}
+.stitle{font-size:13px;font-weight:800;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid var(--border)}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);gap:14px}
+.srow:last-child{border-bottom:0}
+.skey{font-size:12px;font-weight:600}
+.sdesc{font-size:10px;color:var(--text3);margin-top:1px}
+.sval{display:flex;align-items:center;gap:7px}
+.sval input{width:190px}
+/* DOC ATTACH */
+.attach-area{border:2px dashed var(--border);border-radius:var(--radius-lg);padding:16px;text-align:center;cursor:pointer;transition:all .15s;margin-top:8px}
+.attach-area:hover{border-color:var(--blue-mid);background:var(--blue-bg)}
+.attach-label{font-size:12px;color:var(--text3)}
+.attachment-list{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.att-item{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border);font-size:11px}
+.att-icon{font-size:14px}
+.att-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att-link{color:var(--blue);text-decoration:none;font-size:10px}
+.att-remove{color:var(--red);cursor:pointer;margin-left:auto;font-size:12px}
+/* MANAGER VIEW-ONLY: hide write actions */
+body.role-manager .mgr-hide{display:none!important}
+/* Manager: all inputs, textareas, selects are read-only visually */
+body.role-manager input:not([type=search]):not([readonly]),
+body.role-manager textarea,
+body.role-manager select{
+  pointer-events:none;opacity:.7;background:var(--surface2)!important;
+  cursor:not-allowed;
+}
+/* Manager: modals cannot be opened (write modals) */
+body.role-manager .btn-primary.mgr-hide{display:none!important}
+/* ASSET DETAIL MODAL */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-bottom:14px}
+.detail-field{display:flex;flex-direction:column;gap:2px}
+.detail-label{font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--text3)}
+.detail-value{font-size:13px;color:var(--text);font-weight:500}
+.detail-full{grid-column:1/-1}
+/* FILE/IMAGE VIEWER */
+.file-viewer{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px}
+.file-viewer.open{display:flex}
+.file-viewer img{max-width:90vw;max-height:80vh;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+.file-viewer iframe{width:90vw;height:80vh;border:none;border-radius:8px;background:#fff}
+.fv-close{position:fixed;top:16px;right:20px;color:#fff;font-size:22px;cursor:pointer;background:rgba(255,255,255,.15);border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.fv-name{color:rgba(255,255,255,.7);font-size:12px}
+/* GENERIC COMBOBOX (reusable) */
+.gcb-wrap{position:relative}
+.gcb-wrap input{width:100%}
+.gcb-drop{position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);z-index:300;max-height:180px;overflow-y:auto;box-shadow:var(--shadow-md);display:none}
+.gcb-drop.open{display:block}
+.gcb-opt{padding:7px 11px;font-size:12px;cursor:pointer;color:var(--text)}
+.gcb-opt:hover,.gcb-opt.gcb-custom{background:var(--surface2)}
+.gcb-opt.gcb-custom{font-style:italic;color:var(--blue)}
+/* CLICKABLE ROWS */
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable:hover td{background:var(--blue-bg)!important}
+</style>
+
+</head>
+<body>
+<!-- LOGIN -->
+<div id="login-screen">
+<div class="login-box">
+  <div class="login-company" id="lc">Your Company</div>
+  <div class="login-sub">Inventory Management System</div>
+  <div class="fg"><label class="flabel">Company Name</label><input id="ci" type="text" placeholder="Enter your company name" oninput="document.getElementById('lc').textContent=this.value||'Your Company'"></div>
+  <div style="font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);margin-bottom:7px">Sign in as</div>
+  <div class="role-grid">
+    <div class="role-card sel" id="rc-admin" onclick="selRole('admin')"><div class="role-icon">🛡</div><div class="role-name">Admin</div><div class="role-desc">Full access — all departments</div></div>
+    <div class="role-card" id="rc-manager" onclick="selRole('manager')"><div class="role-icon">👤</div><div class="role-name">Dept. Manager</div><div class="role-desc">View-only — your department</div></div>
+  </div>
+  <div class="fg"><label class="flabel">Your Full Name</label><input id="ln" type="text" placeholder="e.g. Ama Owusu"></div>
+  <div class="fg" id="dept-row" style="display:none"><label class="flabel">Your Department</label>
+    <select id="ld">
+      <option>Management</option>
+      <option>IT / Software Development</option>
+      <option>Finance</option>
+      <option>Operations</option>
+      <option>Marketing</option>
+      <option>Compliance &amp; Command Centre</option>
+      <option>HR &amp; Training</option>
+      <option>Security</option>
+      <option>Facilities</option>
+    </select>
+  </div>
+  <div class="fg"><label class="flabel">Password</label><input id="lp" type="password" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+  <button class="btn btn-primary btn-block" onclick="doLogin()" style="margin-top:4px">Sign In →</button>
+  <div style="text-align:center;margin-top:10px"><span style="font-size:11px;color:var(--blue);cursor:pointer;text-decoration:underline" onclick="showForgotPW()">Forgot password?</span></div>
+</div>
+</div>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div class="overlay" id="forgot-pw-modal">
+<div class="modal" style="max-width:400px">
+  <div class="modal-title">🔑 Reset Password</div>
+  <p style="font-size:12px;color:var(--text2);margin-bottom:14px">Enter your JSONBin Master Key to reset the admin and/or manager password.</p>
+  <div class="fg"><label class="flabel">JSONBin Master Key</label><input id="fp-masterkey" type="password" placeholder="Your master key from jsonbin.io..."></div>
+  <div class="fg"><label class="flabel">New Admin Password (leave blank to keep)</label><input id="fp-admin-pw" type="password" placeholder="New admin password"></div>
+  <div class="fg"><label class="flabel">New Manager Password (leave blank to keep)</label><input id="fp-mgr-pw" type="password" placeholder="New manager password"></div>
+  <div id="fp-msg" style="font-size:11px;margin-bottom:8px;display:none;padding:7px 10px;border-radius:var(--radius)"></div>
+  <div class="faction">
+    <button class="btn" onclick="closeM('forgot-pw-modal')">Cancel</button>
+    <button class="btn btn-primary" onclick="doForgotPW()">Reset Password</button>
+  </div>
+</div>
+</div>
+
+<!-- SETTINGS PIN MODAL -->
+<div class="overlay" id="settings-pin-modal">
+<div class="modal" style="max-width:340px;text-align:center">
+  <div style="font-size:28px;margin-bottom:8px">🔐</div>
+  <div class="modal-title" style="text-align:center">Settings Access</div>
+  <p style="font-size:12px;color:var(--text2);margin-bottom:16px">Enter your Settings PIN to continue.</p>
+  <div class="fg" style="max-width:180px;margin:0 auto 12px">
+    <input id="settings-pin-input" type="password" placeholder="Enter PIN" maxlength="12" style="text-align:center;font-size:18px;letter-spacing:4px" onkeydown="if(event.key==='Enter')checkSettingsPIN()">
+  </div>
+  <div id="settings-pin-err" style="font-size:11px;color:var(--red);margin-bottom:10px;display:none">Incorrect PIN. Try again.</div>
+  <div class="faction" style="justify-content:center">
+    <button class="btn" onclick="closeM('settings-pin-modal')">Cancel</button>
+    <button class="btn btn-primary" onclick="checkSettingsPIN()">Enter →</button>
+  </div>
+</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div class="topbar">
+  <div class="tb-logo" id="tb-co" onclick="nav('dashboard')">IMS</div>
+  <div class="tb-div"></div>
+  <div class="tb-sub" id="tb-sub">Inventory Management System</div>
+  <span id="db-status" style="display:none;font-size:11px;color:var(--text3)"></span>
+  <span id="save-status" style="display:none;font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px"></span>
+  <div class="tb-user">
+    <div class="av" id="tb-av">A</div>
+    <span id="tb-name">Admin</span>
+    <span class="role-pill" id="tb-role">ADMIN</span>
+    <button class="logout-btn" onclick="doLogout()">Sign out</button>
+  </div>
+</div>
+
+<div class="sidebar">
+  <div class="slbl">Overview</div>
+  <div class="nav active" onclick="nav('dashboard',this)"><span class="nicon">◈</span>Dashboard</div>
+  <div class="nav" onclick="nav('alerts',this)"><span class="nicon">⚠</span>Alerts<span class="nbadge red" id="nb-alerts">0</span></div>
+  <div class="slbl">Assets</div>
+  <div class="nav" onclick="nav('it',this)"><span class="nicon">💻</span>IT Equipment<span class="nbadge" id="nb-it">—</span></div>
+  <div class="nav" onclick="nav('facility',this)"><span class="nicon">🏢</span>Facility & Safety<span class="nbadge" id="nb-safety">—</span></div>
+  <div class="nav" onclick="nav('vehicles',this)"><span class="nicon">🚗</span>Vehicles<span class="nbadge" id="nb-vehicles">—</span></div>
+  <div class="nav" onclick="nav('documents',this)"><span class="nicon">📄</span>Documents<span class="nbadge" id="nb-docs">—</span></div>
+  <div class="slbl">Operations</div>
+  <div class="nav" onclick="nav('receive',this)"><span class="nicon">📥</span>Receive Item<span class="nbadge" id="nb-recv">—</span></div>
+  <div class="nav" onclick="nav('assignments',this)"><span class="nicon">👥</span>Assignments<span class="nbadge" id="nb-asgn">—</span></div>
+  <div class="nav" onclick="nav('movement',this)"><span class="nicon">↔</span>Movement Log<span class="nbadge" id="nb-mov">—</span></div>
+  <div class="nav" onclick="nav('maintenance',this)"><span class="nicon">🛠</span>Maintenance Log<span class="nbadge" id="nb-maint">—</span></div>
+  <div class="nav" onclick="nav('spoilt',this)"><span class="nicon">⚠</span>Spoilt / Written-Off<span class="nbadge" id="nb-spoilt">—</span></div>
+  <div class="slbl admin-only">Administration</div>
+  <div class="nav admin-only" id="nav-settings" onclick="openSettings(this)"><span class="nicon">⚙</span>Settings</div>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="ph"><div><div class="pt" id="dash-title">Dashboard</div><div class="ps" id="dash-sub">Welcome</div></div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap">
+    <button class="btn btn-green" onclick="openM('recv-modal')">📥 Receive Item</button>
+    <button class="btn btn-primary" onclick="openM('add-modal')">+ Add Asset</button>
+  </div></div>
+  <div class="stats-grid">
+    <div class="sc sc-blue"><div class="slb">Total Assets</div><div class="sv blue" id="ds-total">—</div><div class="ss">All categories</div></div>
+    <div class="sc sc-green"><div class="slb">Active / In Use</div><div class="sv green" id="ds-active">—</div><div class="ss">Deployed</div></div>
+    <div class="sc sc-amber"><div class="slb">Due for Service</div><div class="sv amber" id="ds-due">—</div><div class="ss">Need attention</div></div>
+    <div class="sc sc-red"><div class="slb">Alerts</div><div class="sv red" id="ds-alerts">—</div><div class="ss">Require action</div></div>
+  </div>
+  <!-- CHARTS ROW -->
+  <div class="grid2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="ch"><span class="ct">📊 Assets by Category</span></div>
+      <div class="cb">
+        <div class="chart-bar" id="chart-cat"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">🟢 Status Breakdown</span></div>
+      <div class="cb">
+        <div class="pie-wrap">
+          <canvas id="chart-status" width="120" height="120" style="flex-shrink:0"></canvas>
+          <div class="pie-legend" id="chart-status-legend"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="ch"><span class="ct">Active Alerts</span></div><div class="cb" id="dash-alerts-list"></div></div>
+    <div class="card"><div class="ch"><span class="ct">Recent Activity</span></div><div class="cb" style="font-size:12px" id="dash-activity"></div></div>
+  </div>
+</div>
+
+<!-- IT EQUIPMENT -->
+<div class="page" id="page-it">
+  <div class="ph"><div><div class="pt">IT Equipment</div><div class="ps">Laptops, desktops, servers, UPS, network devices, software licenses, printers</div></div>
+  <div style="display:flex;gap:6px"><button class="btn btn-sm mgr-hide" onclick="exportXLSX('it')">⬇ Export Excel</button><button class="btn btn-primary btn-sm mgr-hide" onclick="openAddFor('IT Equipment')">+ Add</button></div></div>
+  <div class="toolbar"><div class="filters">
+    <div class="sw"><span class="si">⌕</span><input type="text" placeholder="Search IT assets..." id="s-it" oninput="renderTb('it')"></div>
+    <select id="f-it-s" onchange="renderTb('it')"><option value="">All Statuses</option><option>In Use</option><option>In Storage</option><option>Under Service</option><option>Decommissioned</option></select>
+  </div></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>ID</th><th>Asset Name</th><th>Type</th><th>Location</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="tb-it"></tbody></table></div></div>
+</div>
+
+<!-- FACILITY & SAFETY -->
+<div class="page" id="page-facility">
+  <div class="ph"><div><div class="pt">Facility & Safety Equipment</div><div class="ps">Fire extinguishers, AEDs, furniture, generators, plants, building equipment — anything physical in the premises</div></div>
+  <div style="display:flex;gap:6px"><button class="btn btn-sm mgr-hide" onclick="exportXLSX('safety')">⬇ Export Excel</button><button class="btn btn-primary btn-sm mgr-hide" onclick="openAddFor('Facility & Safety')">+ Add</button></div></div>
+  <div class="toolbar"><div class="filters">
+    <div class="sw"><span class="si">⌕</span><input type="text" placeholder="Search facility assets..." id="s-safety" oninput="renderTb('safety')"></div>
+    <select id="f-safety-sub" onchange="renderTb('safety')" style="min-width:140px">
+      <option value="">All Sub-categories</option>
+      <option>Fire Safety</option>
+      <option>First Aid</option>
+      <option>Furniture & Fittings</option>
+      <option>Power & Generator</option>
+      <option>Building / Structural</option>
+      <option>HVAC / Climate</option>
+      <option>Security</option>
+      <option>Plants & Décor</option>
+      <option>Cleaning Equipment</option>
+      <option>Other Facility</option>
+    </select>
+    <select id="f-safety-s" onchange="renderTb('safety')"><option value="">All Statuses</option><option>OK</option><option>Due for Service</option><option>Under Service</option><option>Faulty</option><option>Written Off</option></select>
+  </div></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>ID</th><th>Item</th><th>Sub-category</th><th>Location</th><th>Qty</th><th>Last Service</th><th>Next Service</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="tb-safety"></tbody></table></div></div>
+</div>
+
+<!-- VEHICLES -->
+<div class="page" id="page-vehicles">
+  <div class="ph"><div><div class="pt">Company Vehicles</div><div class="ps">Cars, vans, motorcycles — registration, insurance, service records</div></div>
+  <div style="display:flex;gap:6px"><button class="btn btn-sm mgr-hide" onclick="exportXLSX('vehicles')">⬇ Export Excel</button><button class="btn btn-primary btn-sm mgr-hide" onclick="openAddFor('Vehicle')">+ Add</button></div></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>ID</th><th>Vehicle</th><th>Reg. No.</th><th>Assigned To</th><th>Insurance Expiry</th><th>Last Service</th><th>Next Service</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="tb-vehicles"></tbody></table></div></div>
+</div>
+
+<!-- DOCUMENTS -->
+<div class="page" id="page-documents">
+  <div class="ph"><div><div class="pt">Company Documents</div><div class="ps">Registration, licenses, insurance, compliance — attach scanned copies</div></div>
+  <div style="display:flex;gap:6px"><button class="btn btn-sm mgr-hide" onclick="exportXLSX('documents')">⬇ Export Excel</button><button class="btn btn-primary btn-sm mgr-hide" onclick="openAddFor('Document')">+ Add Document</button></div></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>ID</th><th>Document</th><th>Type</th><th>Issued By</th><th>Issue Date</th><th>Expiry</th><th>Status</th><th>Attachments</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="tb-docs"></tbody></table></div></div>
+</div>
+
+<!-- RECEIVE ITEM -->
+<div class="page" id="page-receive">
+  <div class="ph"><div><div class="pt">Receive Item</div><div class="ps">Record anything brought in — deliveries, contractor equipment, items for repair, returned assets</div></div>
+  <div style="display:flex;gap:6px"><button class="btn btn-sm mgr-hide" onclick="exportXLSX('receive')">⬇ Export Excel</button><button class="btn btn-primary btn-sm mgr-hide" onclick="openM('recv-modal')">+ Record Receipt</button></div></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Ref</th><th>Date</th><th>Item Description</th><th>Qty</th><th>Received From</th><th>Received By</th><th>Purpose</th><th>Status</th><th>Notes</th></tr></thead><tbody id="tb-recv"></tbody></table></div></div>
+</div>
+
+<!-- ASSIGNMENTS -->
+<div class="page" id="page-assignments">
+  <div class="ph"><div><div class="pt">Assignments</div><div class="ps">Record which person or department holds any asset — IT, vehicle, safety equipment, anything</div></div>
+  <div style="display:flex;gap:6px"><button class="btn btn-sm mgr-hide" onclick="exportXLSX('assignments')">⬇ Export Excel</button><button class="btn btn-sm btn-primary" onclick="openM('asgn-view-modal')">👁 View Assigned</button><button class="btn btn-primary btn-sm mgr-hide" onclick="openM('asgn-modal')">+ New Assignment</button></div></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Ref</th><th>Date</th><th>Asset ID</th><th>Asset Name</th><th>Category</th><th>Assigned To</th><th>Department</th><th>Condition</th><th>Notes</th><th>Status</th></tr></thead><tbody id="tb-asgn"></tbody></table></div></div>
+</div>
+
+<!-- MOVEMENT LOG -->
+<div class="page" id="page-movement">
+  <div class="ph"><div><div class="pt">Movement Log</div><div class="ps">Every asset transfer, relocation, check-out and return — automatically updated when assets are serviced or assigned</div></div>
+  <div style="display:flex;gap:6px"><button class="btn btn-sm mgr-hide" onclick="exportXLSX('movement')">⬇ Export Excel</button><button class="btn btn-primary btn-sm mgr-hide" onclick="openM('mov-modal')">+ Log Movement</button></div></div>
+  <div class="toolbar"><div class="filters">
+    <div class="sw"><span class="si">⌕</span><input type="text" placeholder="Search movements..." id="s-mov" oninput="renderMov()"></div>
+    <select id="f-mov-cat" onchange="renderMov()"><option value="">All Categories</option><option>IT Equipment</option><option>Facility &amp; Safety</option><option>Vehicle</option><option>Document</option><option>Other</option></select>
+  </div></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Ref</th><th>Date</th><th>Asset</th><th>Category</th><th>From</th><th>To</th><th>Moved By</th><th>Authorised By</th><th>Reason / Event</th><th>Status</th></tr></thead><tbody id="tb-mov"></tbody></table></div></div>
+</div>
+
+<!-- MAINTENANCE LOG (combined with Service Log) -->
+<div class="page" id="page-maintenance">
+  <div class="ph"><div><div class="pt">Maintenance & Service Log</div><div class="ps">All maintenance, servicing, inspections, repairs — one unified log. Use the + button to record any service or maintenance event.</div></div>
+  <div style="display:flex;gap:6px"><button class="btn btn-sm mgr-hide" onclick="exportXLSX('maintenance')">⬇ Export Excel</button><button class="btn btn-primary btn-sm mgr-hide" onclick="openM('maint-modal')">+ Log Maintenance / Service</button></div></div>
+  <!-- FILTER PANEL -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="ch"><span class="ct" style="font-size:12px">🔍 Filter Records</span>
+      <button class="btn btn-sm" onclick="clearMaintFilters()">Clear Filters</button>
+    </div>
+    <div class="cb" style="padding:12px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">
+        <div class="fg" style="margin:0"><label class="flabel">Search</label><input type="text" id="s-maint" placeholder="Any keyword..." oninput="renderMaint()"></div>
+        <div class="fg" style="margin:0"><label class="flabel">Category</label>
+          <select id="f-maint-cat" onchange="renderMaint()">
+            <option value="">All Categories</option>
+            <option>IT Equipment</option>
+            <option>Facility &amp; Safety</option>
+            <option>Vehicle</option>
+            <option>Building/Facility</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="fg" style="margin:0"><label class="flabel">Type</label>
+          <select id="f-maint-type" onchange="renderMaint()">
+            <option value="">All Types</option>
+            <option>Inspection</option>
+            <option>Servicing</option>
+            <option>Repair</option>
+            <option>Replacement</option>
+            <option>Calibration</option>
+            <option>Cleaning</option>
+            <option>Installation</option>
+            <option>Emergency</option>
+          </select>
+        </div>
+        <div class="fg" style="margin:0"><label class="flabel">Result</label>
+          <select id="f-maint-status" onchange="renderMaint()">
+            <option value="">All Results</option>
+            <option>Completed</option>
+            <option>Pass</option>
+            <option>Fail</option>
+            <option>Requires Follow-up</option>
+            <option>In Progress</option>
+            <option>Overdue</option>
+          </select>
+        </div>
+        <div class="fg" style="margin:0"><label class="flabel">Personnel / Company</label>
+          <input type="text" id="f-maint-by" placeholder="Name or company..." oninput="renderMaint()">
+        </div>
+        <div class="fg" style="margin:0"><label class="flabel">Asset Name</label>
+          <input type="text" id="f-maint-asset" placeholder="e.g. Toyota, Extinguisher..." oninput="renderMaint()">
+        </div>
+        <div class="fg" style="margin:0"><label class="flabel">Date From</label>
+          <input type="date" id="f-maint-date-from" onchange="renderMaint()">
+        </div>
+        <div class="fg" style="margin:0"><label class="flabel">Date To</label>
+          <input type="date" id="f-maint-date-to" onchange="renderMaint()">
+        </div>
+      </div>
+      <div id="maint-filter-summary" style="font-size:11px;color:var(--text3);margin-top:8px"></div>
+    </div>
+  </div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Ref</th><th>Date</th><th>Asset</th><th>Category</th><th>Type</th><th>Performed By</th><th>Result</th><th>Cost (opt.)</th><th>Next Due</th><th>Status</th><th>Notes</th></tr></thead><tbody id="tb-maint"></tbody></table></div></div>
+</div>
+
+<!-- SPOILT / WRITTEN-OFF ASSETS -->
+<div class="page" id="page-spoilt">
+  <div class="ph"><div><div class="pt">Spoilt & Written-Off Assets</div><div class="ps">Assets that are damaged, decommissioned, disposed of, lost or written off — full audit trail preserved</div></div>
+  <div style="display:flex;gap:6px"><button class="btn btn-sm mgr-hide" onclick="exportXLSX('spoilt')">⬇ Export Excel</button><button class="btn btn-primary btn-sm mgr-hide" onclick="openM('spoilt-modal')">+ Record Disposal</button></div></div>
+  <div class="toolbar"><div class="filters">
+    <div class="sw"><span class="si">⌕</span><input type="text" placeholder="Search spoilt records..." id="s-spoilt" oninput="renderSpoilt()"></div>
+    <select id="f-spoilt-reason" onchange="renderSpoilt()"><option value="">All Reasons</option><option>Damaged / Faulty</option><option>Stolen / Lost</option><option>End of Life</option><option>Disposed / Sold</option><option>Written Off</option><option>Destroyed</option></select>
+  </div></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Ref</th><th>Date</th><th>Asset ID</th><th>Asset Name</th><th>Category</th><th>Reason</th><th>Reported By</th><th>Authorised By</th><th>Replacement?</th><th>Notes</th></tr></thead><tbody id="tb-spoilt"></tbody></table></div></div>
+</div>
+
+<!-- ALERTS -->
+<div class="page" id="page-alerts">
+  <div class="ph"><div><div class="pt">Alerts</div><div class="ps">Expiring documents, overdue services, insurance renewals</div></div>
+  <button class="btn btn-sm" onclick="exportXLSX('alerts')">⬇ Export Excel</button></div>
+  <div class="card"><div class="cb" id="all-alerts"></div></div>
+</div>
+
+<!-- SETTINGS -->
+<div class="page admin-only" id="page-settings">
+  <div class="ph"><div><div class="pt">Settings</div><div class="ps">Company info, appearance, manager, password</div></div></div>
+  <!-- PIN setup reminder (shown only when no PIN is set) -->
+  <div id="settings-pin-setup-msg" style="display:none;background:var(--amber-bg);border:1px solid var(--amber-mid);border-radius:var(--radius-lg);padding:13px 16px;margin-bottom:14px;font-size:12px;color:var(--amber)">
+    <strong>⚠ No Settings PIN set.</strong> We recommend setting a PIN below so only you can access Settings.
+  </div>
+  <div class="sset">
+    <div class="stitle">🔐 Settings PIN</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:10px">Protect Settings with a PIN. Anyone who clicks Settings will be asked for this PIN before entering.</div>
+    <div class="srow">
+      <div><div class="skey">New PIN</div><div class="sdesc">Minimum 4 characters</div></div>
+      <div class="sval"><input id="set-pin-new" type="password" placeholder="New PIN" style="width:120px" maxlength="12"></div>
+    </div>
+    <div class="srow">
+      <div><div class="skey">Confirm PIN</div><div class="sdesc">Re-enter to confirm</div></div>
+      <div class="sval">
+        <input id="set-pin-confirm" type="password" placeholder="Confirm PIN" style="width:120px" maxlength="12">
+        <button class="btn btn-sm btn-primary" onclick="saveSettingsPIN()">Save PIN</button>
+      </div>
+    </div>
+    <div class="srow">
+      <div><div class="skey">Remove PIN</div><div class="sdesc">Disable PIN protection for Settings</div></div>
+      <button class="btn btn-sm btn-danger" onclick="removeSettingsPIN()">Remove PIN</button>
+    </div>
+  </div>
+  <div class="sset">
+    <div class="stitle">🎨 Appearance</div>
+    <div class="srow"><div><div class="skey">Theme</div><div class="sdesc">Change the colour scheme of the entire system</div></div>
+    <div class="sval" style="gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sm" onclick="setTheme('')" id="theme-default" style="border-width:2px">☀ Default</button>
+      <button class="btn btn-sm" onclick="setTheme('theme-dark')" id="theme-dark">🌙 Dark</button>
+      <button class="btn btn-sm" onclick="setTheme('theme-ocean')" id="theme-ocean">🌊 Ocean</button>
+      <button class="btn btn-sm" onclick="setTheme('theme-forest')" id="theme-forest">🌿 Forest</button>
+    </div></div>
+  </div>
+  <div class="sset">
+    <div class="stitle">Company Information</div>
+    <div class="srow"><div><div class="skey">Company Name</div><div class="sdesc">Shown on login screen and throughout the system</div></div><div class="sval"><input id="set-co" type="text" placeholder="Company name" oninput="applySettings()"><button class="btn btn-sm btn-primary" onclick="saveSettings()">Save</button></div></div>
+    <div class="srow"><div><div class="skey">Inventory Manager</div><div class="sdesc">Person responsible for these records</div></div><div class="sval"><input id="set-mgr" type="text" placeholder="Manager name" oninput="applySettings()"><button class="btn btn-sm btn-primary" onclick="saveSettings()">Save</button></div></div>
+    <div class="srow"><div><div class="skey">Branch / Office</div><div class="sdesc">Appears in the top bar</div></div><div class="sval"><input id="set-branch" type="text" placeholder="e.g. Head Office" oninput="applySettings()"><button class="btn btn-sm btn-primary" onclick="saveSettings()">Save</button></div></div>
+    <div class="srow"><div><div class="skey">Admin Password</div><div class="sdesc">Used for Admin login only</div></div><div class="sval"><input id="set-pw" type="password" placeholder="New admin password" style="width:140px"><button class="btn btn-sm btn-primary" onclick="changePW()">Update</button></div></div>
+    <div class="srow"><div><div class="skey">Manager Password</div><div class="sdesc">Shared password for all Department Managers</div></div><div class="sval"><input id="set-mgr-pw" type="password" placeholder="New manager password" style="width:140px"><button class="btn btn-sm btn-primary" onclick="changeMgrPW()">Update</button></div></div>
+  </div>
+  <div class="sset">
+    <div class="stitle">🗄 JSONBin Cloud Storage</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:10px;padding:9px;background:var(--blue-bg);border-radius:var(--radius)">
+      JSONBin stores all your data in the cloud. Get a free account at <a href="https://jsonbin.io" target="_blank" style="color:var(--blue)">jsonbin.io</a>, copy your <strong>Master Key</strong> from Account &gt; API Keys, and paste it below. Your data (including passwords) will then persist across sessions.
+    </div>
+    <div class="srow">
+      <div><div class="skey">Master Key</div><div class="sdesc">From jsonbin.io → Account → API Keys</div></div>
+      <div class="sval">
+        <input id="set-jb-key" type="password" placeholder="$2a$10$..." style="width:200px">
+        <button class="btn btn-sm btn-primary" onclick="saveJBKey()">Connect</button>
+      </div>
+    </div>
+    <div class="srow">
+      <div><div class="skey">Status</div><div class="sdesc">Connection status</div></div>
+      <span id="jb-status" style="font-size:11px;font-weight:600;color:var(--text3)">Not configured</span>
+    </div>
+    <div class="srow">
+      <div><div class="skey">Sync Now</div><div class="sdesc">Push all current data to cloud</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <button class="btn btn-sm" onclick="syncAllToJB()">⬆ Push to Cloud</button>
+        <span id="jb-sync-status" style="display:none;font-size:11px;font-weight:600"></span>
+      </div>
+    </div>
+  </div>
+  <div class="sset">
+    <div class="stitle">Current Config</div>
+    <div class="srow"><div class="skey">Company</div><span id="cfg-co" style="font-weight:800;color:var(--blue)">—</span></div>
+    <div class="srow"><div class="skey">Manager</div><span id="cfg-mgr" style="font-weight:600">—</span></div>
+    <div class="srow"><div class="skey">Branch</div><span id="cfg-branch" style="font-weight:600">—</span></div>
+    <div class="srow"><div class="skey">Total Assets</div><span id="cfg-total" style="font-weight:800;color:var(--blue)">—</span></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ======== MODALS ======== -->
+<!-- ADD ASSET -->
+<div class="overlay" id="add-modal">
+<div class="modal">
+  <div class="modal-title" id="add-modal-title">Add Asset</div>
+  <div class="fgrid">
+    <div class="fg full"><label class="flabel">Category *</label>
+      <div class="combo-wrap" id="add-cat-wrap">
+        <input id="add-cat-input" type="text" placeholder="Type or select category..." autocomplete="off" oninput="filterCatDrop()" onfocus="openCatDrop()" onblur="setTimeout(closeCatDrop,200)" value="IT Equipment">
+        <div class="combo-drop" id="add-cat-drop">
+          <div class="combo-opt" onmousedown="event.preventDefault();selectCat('IT Equipment')">IT Equipment</div>
+          <div class="combo-opt" onmousedown="event.preventDefault();selectCat('Facility & Safety')">Facility & Safety</div>
+          <div class="combo-opt" onmousedown="event.preventDefault();selectCat('Vehicle')">Vehicle</div>
+          <div class="combo-opt" onmousedown="event.preventDefault();selectCat('Document')">Document</div>
+          <div class="combo-opt" id="add-cat-custom-opt" style="display:none;font-style:italic;color:var(--blue)"></div>
+        </div>
+      </div>
+      <input type="hidden" id="add-cat" value="IT Equipment">
+    </div>
+    <div class="fg full" id="add-subcat-row" style="display:none"><label class="flabel">Sub-category</label>
+      <div class="gcb-wrap">
+        <input id="add-subcat-input" type="text" placeholder="e.g. Furniture & Fittings, Fire Safety, Generator..." autocomplete="off" oninput="filterGcb('add-subcat-drop',this.value)" onfocus="openGcb('add-subcat-drop')" onblur="setTimeout(()=>closeGcb('add-subcat-drop'),200)">
+        <div class="gcb-drop" id="add-subcat-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-subcat-input','add-subcat-drop','Fire Safety')">Fire Safety</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-subcat-input','add-subcat-drop','First Aid')">First Aid</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-subcat-input','add-subcat-drop','Furniture & Fittings')">Furniture & Fittings</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-subcat-input','add-subcat-drop','Power & Generator')">Power & Generator</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-subcat-input','add-subcat-drop','Building / Structural')">Building / Structural</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-subcat-input','add-subcat-drop','HVAC / Climate')">HVAC / Climate</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-subcat-input','add-subcat-drop','Security')">Security</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-subcat-input','add-subcat-drop','Plants & Décor')">Plants & Décor</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-subcat-input','add-subcat-drop','Cleaning Equipment')">Cleaning Equipment</div>
+        </div>
+      </div>
+    </div>
+    <div class="fg full"><label class="flabel">Asset Name / Description *</label><input id="add-name" type="text" placeholder="Describe the item clearly e.g. APC Back-UPS 650VA, Floor 2 Server Room"></div>
+    <div class="fg"><label class="flabel">Type</label>
+      <div class="gcb-wrap">
+        <input id="add-type-input" type="text" placeholder="Type..." autocomplete="off" oninput="syncAddTypeHidden()" onfocus="openGcb('add-type-drop')" onblur="setTimeout(()=>closeGcb('add-type-drop'),200)">
+        <div class="gcb-drop" id="add-type-drop"></div>
+      </div>
+      <input type="hidden" id="add-type">
+    </div>
+    <div class="fg"><label class="flabel">Serial / Reg / License No.</label><input id="add-serial" type="text" placeholder="Identifier"></div>
+    <div class="fg"><label class="flabel">Location / Room</label><input id="add-loc" type="text" placeholder="e.g. Server Room A, Floor 2 Corridor"></div>
+    <div class="fg"><label class="flabel">Quantity</label><input id="add-qty" type="number" value="1" min="1"></div>
+    <div class="fg"><label class="flabel">Date Acquired</label><input id="add-date" type="date"></div>
+    <div class="fg"><label class="flabel">Expiry / Renewal Date</label><input id="add-expiry" type="date"></div>
+    <div class="fg"><label class="flabel">Department (optional)</label>
+      <div class="gcb-wrap">
+        <input id="add-dept-input" type="text" placeholder="Department..." autocomplete="off" oninput="filterGcb('add-dept-drop',this.value)" onfocus="openGcb('add-dept-drop')" onblur="setTimeout(()=>closeGcb('add-dept-drop'),200)">
+        <div class="gcb-drop" id="add-dept-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-dept-input','add-dept-drop','Management')">Management</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-dept-input','add-dept-drop','IT / Software Development')">IT / Software Development</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-dept-input','add-dept-drop','Finance')">Finance</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-dept-input','add-dept-drop','Operations')">Operations</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-dept-input','add-dept-drop','Marketing')">Marketing</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-dept-input','add-dept-drop','Compliance & Command Centre')">Compliance & Command Centre</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-dept-input','add-dept-drop','HR & Training')">HR & Training</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-dept-input','add-dept-drop','Security')">Security</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-dept-input','add-dept-drop','Facilities')">Facilities</div>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div class="fg"><label class="flabel">Condition</label>
+      <div class="gcb-wrap">
+        <input id="add-cond-input" type="text" placeholder="e.g. New, Good, Fair..." autocomplete="off" oninput="filterGcb('add-cond-drop',this.value)" onfocus="openGcb('add-cond-drop')" onblur="setTimeout(()=>closeGcb('add-cond-drop'),200)" value="New">
+        <div class="gcb-drop" id="add-cond-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-cond-input','add-cond-drop','New')">New</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-cond-input','add-cond-drop','Good')">Good</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-cond-input','add-cond-drop','Fair')">Fair</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-cond-input','add-cond-drop','Needs Attention')">Needs Attention</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-cond-input','add-cond-drop','Refurbished')">Refurbished</div>
+        </div>
+      </div>
+    </div>
+    <div class="fg full"><label class="flabel">Notes / Description (free text)</label><textarea id="add-notes" placeholder="Write anything relevant — warranty info, condition, where it came from, special instructions..."></textarea></div>
+    <div class="fg full" id="add-attach-section">
+      <label class="flabel">Attach File (PDF, image) — All assets, not just documents</label>
+      <div class="attach-area" onclick="document.getElementById('add-file-input').click()">
+        <div style="font-size:20px">📎</div>
+        <div class="attach-label">Click to upload a file (PDF, image)</div>
+      </div>
+      <input type="file" id="add-file-input" style="display:none" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp" onchange="handleFileAdd(event)">
+      <div class="fg" style="margin-top:8px"><label class="flabel">Or paste a link (Google Drive / Dropbox / OneDrive)</label><input id="add-link" type="text" placeholder="https://drive.google.com/..."></div>
+      <div id="add-attach-preview" class="attachment-list"></div>
+    </div>
+  </div>
+  <div class="faction"><button class="btn" onclick="closeM('add-modal')">Cancel</button><button class="btn btn-primary" onclick="saveAsset()">Save Asset</button></div>
+</div>
+</div>
+
+<!-- RECEIVE ITEM -->
+<div class="overlay" id="recv-modal">
+<div class="modal">
+  <div class="modal-title">📥 Receive Item</div>
+  <div style="background:var(--teal-bg);border:1px solid var(--teal-mid)33;border-radius:var(--radius);padding:9px 12px;margin-bottom:14px;font-size:11px;color:var(--teal)">Use this for anything brought in — deliveries, contractor equipment, items for repair, borrowed items, returned assets, or anything someone dropped off.</div>
+  <div class="fgrid">
+    <div class="fg full"><label class="flabel">Item Description *</label><input id="rv-name" type="text" placeholder="What was brought in? Be specific."></div>
+    <div class="fg"><label class="flabel">Date Received *</label><input id="rv-date" type="date"></div>
+    <div class="fg"><label class="flabel">Quantity</label><input id="rv-qty" type="number" value="1" min="1"></div>
+    <div class="fg"><label class="flabel">Received From (person/company)</label><input id="rv-from" type="text" placeholder="Who brought it?"></div>
+    <div class="fg"><label class="flabel">Received By (staff member)</label><input id="rv-by" type="text" placeholder="Who signed for it?"></div>
+    <div class="fg"><label class="flabel">Purpose</label>
+      <div class="gcb-wrap">
+        <input id="rv-purpose" type="text" value="Delivery / New Purchase" autocomplete="off" oninput="filterGcb('rv-purpose-drop',this.value)" onfocus="openGcb('rv-purpose-drop')" onblur="setTimeout(()=>closeGcb('rv-purpose-drop'),200)">
+        <div class="gcb-drop" id="rv-purpose-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-purpose','rv-purpose-drop','Delivery / New Purchase')">Delivery / New Purchase</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-purpose','rv-purpose-drop','For Repair / Service')">For Repair / Service</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-purpose','rv-purpose-drop','Borrowed / On Loan')">Borrowed / On Loan</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-purpose','rv-purpose-drop','Returned Asset')">Returned Asset</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-purpose','rv-purpose-drop','Contractor Equipment')">Contractor Equipment</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-purpose','rv-purpose-drop','Sample / Trial')">Sample / Trial</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-purpose','rv-purpose-drop','Other')">Other</div>
+        </div>
+      </div>
+    </div>
+    <div class="fg"><label class="flabel">Category</label>
+      <div class="gcb-wrap">
+        <input id="rv-cat" type="text" value="IT Equipment" autocomplete="off" oninput="filterGcb('rv-cat-drop',this.value)" onfocus="openGcb('rv-cat-drop')" onblur="setTimeout(()=>closeGcb('rv-cat-drop'),200)">
+        <div class="gcb-drop" id="rv-cat-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-cat','rv-cat-drop','IT Equipment')">IT Equipment</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-cat','rv-cat-drop','Facility & Safety')">Facility & Safety</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-cat','rv-cat-drop','Vehicle')">Vehicle</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-cat','rv-cat-drop','Document')">Document</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-cat','rv-cat-drop','Other')">Other</div>
+        </div>
+      </div>
+    </div>
+    <div class="fg"><label class="flabel">Current Status</label>
+      <div class="gcb-wrap">
+        <input id="rv-status" type="text" value="Awaiting Processing" autocomplete="off" oninput="filterGcb('rv-status-drop',this.value)" onfocus="openGcb('rv-status-drop')" onblur="setTimeout(()=>closeGcb('rv-status-drop'),200)">
+        <div class="gcb-drop" id="rv-status-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-status','rv-status-drop','In Storage')">In Storage</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-status','rv-status-drop','Awaiting Processing')">Awaiting Processing</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-status','rv-status-drop','Under Inspection')">Under Inspection</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('rv-status','rv-status-drop','Returned to Owner')">Returned to Owner</div>
+        </div>
+      </div>
+    </div>
+    <div class="fg full"><label class="flabel">Notes</label><textarea id="rv-notes" placeholder="Any other details — condition on arrival, who authorised, tracking number..."></textarea></div>
+  </div>
+  <div class="faction"><button class="btn" onclick="closeM('recv-modal')">Cancel</button><button class="btn btn-primary" onclick="saveRecv()">Record Receipt</button></div>
+</div>
+</div>
+
+<!-- ASSIGNMENT MODAL -->
+<div class="overlay" id="asgn-modal">
+<div class="modal">
+  <div class="modal-title">👥 Record Assignment</div>
+  <div style="background:var(--blue-bg);border-radius:var(--radius);padding:9px 12px;margin-bottom:14px;font-size:11px;color:var(--blue)">Assignments record who is responsible for any asset — a laptop, a vehicle, a fire extinguisher, a document, anything registered in the system.</div>
+  <div class="fgrid">
+    <div class="fg full"><label class="flabel">Asset Being Assigned *</label><select id="asgn-asset-sel" style="width:100%"><option value="">— Select asset —</option></select></div>
+    <div class="fg full"><label class="flabel">Or type Asset ID manually</label><input id="asgn-asset-manual" type="text" placeholder="e.g. IT-001, VH-002, SF-003"></div>
+    <div class="fg"><label class="flabel">Assigned To (person) *</label><input id="asgn-to" type="text" placeholder="Full name"></div>
+    <div class="fg"><label class="flabel">Department</label>
+      <div class="gcb-wrap">
+        <input id="asgn-dept" type="text" placeholder="Department..." autocomplete="off" oninput="filterGcb('asgn-dept-drop',this.value)" onfocus="openGcb('asgn-dept-drop')" onblur="setTimeout(()=>closeGcb('asgn-dept-drop'),200)">
+        <div class="gcb-drop" id="asgn-dept-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('asgn-dept','asgn-dept-drop','Management')">Management</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('asgn-dept','asgn-dept-drop','IT / Software Development')">IT / Software Development</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('asgn-dept','asgn-dept-drop','Finance')">Finance</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('asgn-dept','asgn-dept-drop','Operations')">Operations</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('asgn-dept','asgn-dept-drop','Marketing')">Marketing</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('asgn-dept','asgn-dept-drop','Compliance & Command Centre')">Compliance & Command Centre</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('asgn-dept','asgn-dept-drop','HR & Training')">HR & Training</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('asgn-dept','asgn-dept-drop','Security')">Security</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('asgn-dept','asgn-dept-drop','Facilities')">Facilities</div>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div class="fg"><label class="flabel">Assignment Date *</label><input id="asgn-date" type="date"></div>
+    <div class="fg"><label class="flabel">Condition at Handover</label>
+      <div class="gcb-wrap">
+        <input id="asgn-cond" type="text" value="Good" autocomplete="off" oninput="filterGcb('asgn-cond-drop',this.value)" onfocus="openGcb('asgn-cond-drop')" onblur="setTimeout(()=>closeGcb('asgn-cond-drop'),200)">
+        <div class="gcb-drop" id="asgn-cond-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('asgn-cond','asgn-cond-drop','New')">New</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('asgn-cond','asgn-cond-drop','Good')">Good</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('asgn-cond','asgn-cond-drop','Fair')">Fair</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('asgn-cond','asgn-cond-drop','Needs Attention')">Needs Attention</div>
+        </div>
+      </div>
+    </div>
+    <div class="fg full"><label class="flabel">Notes</label><textarea id="asgn-notes" placeholder="Reason for assignment, any special conditions, return date expected..."></textarea></div>
+  </div>
+  <div class="faction"><button class="btn" onclick="closeM('asgn-modal')">Cancel</button><button class="btn btn-primary" onclick="saveAsgn()">Record Assignment</button></div>
+</div>
+</div>
+
+<!-- MOVEMENT MODAL — cascading category → asset -->
+<div class="overlay" id="mov-modal">
+<div class="modal">
+  <div class="modal-title">↔ Log Movement</div>
+  <div class="fgrid">
+    <div class="fg"><label class="flabel">Category *</label>
+      <select id="mov-cat" onchange="populateMovAssets()" style="width:100%">
+        <option value="">— Select category first —</option>
+        <option>IT Equipment</option>
+        <option>Facility &amp; Safety</option>
+        <option>Vehicle</option>
+        <option>Document</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="fg"><label class="flabel">Date *</label><input id="mov-date" type="date"></div>
+    <div class="fg full"><label class="flabel">Asset *</label>
+      <select id="mov-asset-sel" style="width:100%"><option value="">— Select category first —</option></select>
+    </div>
+    <div class="fg full"><label class="flabel">Or type Asset ID / description manually</label><input id="mov-asset-manual" type="text" placeholder="Free-type if not in list"></div>
+    <div class="fg"><label class="flabel">Moving From *</label><input id="mov-from" type="text" placeholder="e.g. Floor 2 Corridor, Server Room A"></div>
+    <div class="fg"><label class="flabel">Moving To *</label><input id="mov-to" type="text" placeholder="e.g. Service Provider, New Office"></div>
+    <div class="fg"><label class="flabel">Name of Person Moving</label><input id="mov-mover" type="text" placeholder="Who is physically moving it?"></div>
+    <div class="fg"><label class="flabel">Authorised By</label><input id="mov-auth" type="text" placeholder="Who approved the move?"></div>
+    <div class="fg"><label class="flabel">Status</label>
+      <div class="gcb-wrap">
+        <input id="mov-status-input" type="text" value="Completed" autocomplete="off" oninput="filterGcb('mov-status-drop',this.value)" onfocus="openGcb('mov-status-drop')" onblur="setTimeout(()=>closeGcb('mov-status-drop'),200)">
+        <div class="gcb-drop" id="mov-status-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mov-status-input','mov-status-drop','Completed')">Completed</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mov-status-input','mov-status-drop','In Transit')">In Transit</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mov-status-input','mov-status-drop','Pending Approval')">Pending Approval</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mov-status-input','mov-status-drop','Returned')">Returned</div>
+        </div>
+      </div>
+    </div>
+    <div class="fg full"><label class="flabel">Reason / Event</label><textarea id="mov-reason" placeholder="Why is this moving? Service, relocation, loan, return, assignment..."></textarea></div>
+  </div>
+  <div class="faction"><button class="btn" onclick="closeM('mov-modal')">Cancel</button><button class="btn btn-primary" onclick="saveMov()">Log Movement</button></div>
+</div>
+</div>
+
+<!-- MAINTENANCE / SERVICE MODAL (unified) -->
+<div class="overlay" id="maint-modal">
+<div class="modal" style="max-width:580px">
+  <div class="modal-title">🛠 Log Maintenance / Service</div>
+  <div style="background:var(--blue-bg);border-radius:var(--radius);padding:9px 12px;margin-bottom:14px;font-size:11px;color:var(--blue)">
+    This single log covers everything — routine servicing, inspections, repairs, replacements, emergency call-outs, calibration. <strong>Service logs are a subset of this.</strong>
+  </div>
+  <div class="fgrid">
+    <div class="fg"><label class="flabel">Category *</label>
+      <select id="mn-cat" onchange="populateMaintAssets()" style="width:100%">
+        <option value="">— Select category —</option>
+        <option>IT Equipment</option>
+        <option>Facility &amp; Safety</option>
+        <option>Vehicle</option>
+        <option>Document</option>
+        <option>Building/Facility</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="fg"><label class="flabel">Date *</label><input id="mn-date" type="date"></div>
+    <div class="fg full"><label class="flabel">Asset / Item *</label>
+      <select id="mn-asset-sel" style="width:100%" onchange="syncMaintAsset()"><option value="">— Select asset (or type below) —</option></select>
+    </div>
+    <div class="fg full"><label class="flabel">Or describe asset / free text</label>
+      <input id="mn-asset" type="text" placeholder="e.g. ABC Fire Extinguisher – Floor 1, Toyota Corolla GR-2241-23">
+    </div>
+    <div class="fg"><label class="flabel">Type</label>
+      <div class="gcb-wrap">
+        <input id="mn-type-input" type="text" value="Servicing" autocomplete="off" oninput="filterGcb('mn-type-drop',this.value)" onfocus="openGcb('mn-type-drop')" onblur="setTimeout(()=>closeGcb('mn-type-drop'),200)">
+        <div class="gcb-drop" id="mn-type-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-type-input','mn-type-drop','Inspection')">Inspection</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-type-input','mn-type-drop','Servicing')">Servicing</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-type-input','mn-type-drop','Repair')">Repair</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-type-input','mn-type-drop','Replacement')">Replacement</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-type-input','mn-type-drop','Calibration')">Calibration</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-type-input','mn-type-drop','Cleaning')">Cleaning</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-type-input','mn-type-drop','Installation')">Installation</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-type-input','mn-type-drop','Emergency Call-out')">Emergency Call-out</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-type-input','mn-type-drop','Annual Service')">Annual Service</div>
+        </div>
+      </div>
+    </div>
+    <div class="fg"><label class="flabel">Performed By (person / company)</label>
+      <input id="mn-by" type="text" placeholder="Technician or company name">
+    </div>
+    <div class="fg"><label class="flabel">Result</label>
+      <div class="gcb-wrap">
+        <input id="mn-result-input" type="text" value="Completed" autocomplete="off" oninput="filterGcb('mn-result-drop',this.value)" onfocus="openGcb('mn-result-drop')" onblur="setTimeout(()=>closeGcb('mn-result-drop'),200)">
+        <div class="gcb-drop" id="mn-result-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-result-input','mn-result-drop','Completed')">Completed</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-result-input','mn-result-drop','Pass')">Pass</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-result-input','mn-result-drop','Fail')">Fail</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-result-input','mn-result-drop','Requires Follow-up')">Requires Follow-up</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-result-input','mn-result-drop','In Progress')">In Progress</div>
+        </div>
+      </div>
+    </div>
+    <div class="fg"><label class="flabel">Next Due Date</label><input id="mn-next" type="date"></div>
+    <div class="fg"><label class="flabel">Status</label>
+      <div class="gcb-wrap">
+        <input id="mn-status-input" type="text" value="Completed" autocomplete="off" oninput="filterGcb('mn-status-drop',this.value)" onfocus="openGcb('mn-status-drop')" onblur="setTimeout(()=>closeGcb('mn-status-drop'),200)">
+        <div class="gcb-drop" id="mn-status-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-status-input','mn-status-drop','Completed')">Completed</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-status-input','mn-status-drop','Scheduled')">Scheduled</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-status-input','mn-status-drop','Overdue')">Overdue</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-status-input','mn-status-drop','Cancelled')">Cancelled</div>
+        </div>
+      </div>
+    </div>
+    <!-- SERVICE CHARGE — optional -->
+    <div class="fg full">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <label class="flabel" style="margin:0">Service Charge (optional)</label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);cursor:pointer">
+          <input type="checkbox" id="mn-charge-toggle" onchange="toggleChargeFields()"> Include cost
+        </label>
+      </div>
+      <div id="mn-charge-fields" style="display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div class="fg" style="margin:0"><label class="flabel">Amount</label><input id="mn-charge-amt" type="number" placeholder="0.00" min="0" step="0.01"></div>
+          <div class="fg" style="margin:0"><label class="flabel">Currency</label>
+            <div class="gcb-wrap">
+              <input id="mn-charge-cur" type="text" value="GHS" autocomplete="off" oninput="filterGcb('mn-cur-drop',this.value)" onfocus="openGcb('mn-cur-drop')" onblur="setTimeout(()=>closeGcb('mn-cur-drop'),200)" style="width:100%">
+              <div class="gcb-drop" id="mn-cur-drop">
+                <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-charge-cur','mn-cur-drop','GHS')">GHS</div>
+                <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-charge-cur','mn-cur-drop','USD')">USD</div>
+                <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-charge-cur','mn-cur-drop','EUR')">EUR</div>
+                <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('mn-charge-cur','mn-cur-drop','GBP')">GBP</div>
+              </div>
+            </div>
+          </div>
+          <div class="fg" style="margin:0"><label class="flabel">Invoice / Ref</label><input id="mn-charge-ref" type="text" placeholder="Invoice no."></div>
+        </div>
+      </div>
+    </div>
+    <div class="fg full"><label class="flabel">Notes / Findings</label><textarea id="mn-notes" placeholder="What was done, parts replaced, findings, recommendations..."></textarea></div>
+  </div>
+  <div class="faction"><button class="btn" onclick="closeM('maint-modal')">Cancel</button><button class="btn btn-primary" onclick="saveMaint()">Save Record</button></div>
+</div>
+</div>
+
+<!-- SPOILT ASSET MODAL -->
+<div class="overlay" id="spoilt-modal">
+<div class="modal">
+  <div class="modal-title">⚠ Record Spoilt / Written-Off Asset</div>
+  <div style="background:var(--red-bg);border-radius:var(--radius);padding:9px 12px;margin-bottom:14px;font-size:11px;color:var(--red)">This creates a permanent audit trail. The asset remains in its original category but its status changes to reflect the disposal/write-off.</div>
+  <div class="fgrid">
+    <div class="fg"><label class="flabel">Category</label>
+      <select id="sp-cat" onchange="populateSpoiltAssets()" style="width:100%">
+        <option value="">— Select category —</option>
+        <option>IT Equipment</option>
+        <option>Facility &amp; Safety</option>
+        <option>Vehicle</option>
+        <option>Document</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="fg"><label class="flabel">Date *</label><input id="sp-date" type="date"></div>
+    <div class="fg full"><label class="flabel">Asset *</label>
+      <select id="sp-asset-sel" style="width:100%"><option value="">— Select category first —</option></select>
+    </div>
+    <div class="fg full"><label class="flabel">Or type Asset ID / description</label><input id="sp-asset-manual" type="text" placeholder="If not in dropdown"></div>
+    <div class="fg"><label class="flabel">Reason *</label>
+      <div class="gcb-wrap">
+        <input id="sp-reason-input" type="text" placeholder="Select or type reason..." autocomplete="off" oninput="filterGcb('sp-reason-drop',this.value)" onfocus="openGcb('sp-reason-drop')" onblur="setTimeout(()=>closeGcb('sp-reason-drop'),200)">
+        <div class="gcb-drop" id="sp-reason-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('sp-reason-input','sp-reason-drop','Damaged / Faulty')">Damaged / Faulty</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('sp-reason-input','sp-reason-drop','Stolen / Lost')">Stolen / Lost</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('sp-reason-input','sp-reason-drop','End of Life')">End of Life</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('sp-reason-input','sp-reason-drop','Disposed / Sold')">Disposed / Sold</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('sp-reason-input','sp-reason-drop','Written Off')">Written Off</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('sp-reason-input','sp-reason-drop','Destroyed')">Destroyed</div>
+        </div>
+      </div>
+    </div>
+    <div class="fg"><label class="flabel">Reported By</label><input id="sp-by" type="text" placeholder="Who reported it?"></div>
+    <div class="fg"><label class="flabel">Authorised By</label><input id="sp-auth" type="text" placeholder="Who authorised?"></div>
+    <div class="fg"><label class="flabel">Replacement Needed?</label>
+      <div class="gcb-wrap">
+        <input id="sp-replace-input" type="text" value="No" autocomplete="off" oninput="filterGcb('sp-replace-drop',this.value)" onfocus="openGcb('sp-replace-drop')" onblur="setTimeout(()=>closeGcb('sp-replace-drop'),200)">
+        <div class="gcb-drop" id="sp-replace-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('sp-replace-input','sp-replace-drop','No')">No</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('sp-replace-input','sp-replace-drop','Yes – Pending')">Yes – Pending</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('sp-replace-input','sp-replace-drop','Yes – Ordered')">Yes – Ordered</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('sp-replace-input','sp-replace-drop','Yes – Received')">Yes – Received</div>
+        </div>
+      </div>
+    </div>
+    <div class="fg full"><label class="flabel">Notes</label><textarea id="sp-notes" placeholder="Details — what happened, condition, any investigation, disposal method..."></textarea></div>
+  </div>
+  <div class="faction"><button class="btn" onclick="closeM('spoilt-modal')">Cancel</button><button class="btn btn-danger" onclick="saveSpoilt()">Record Write-Off</button></div>
+</div>
+</div>
+
+<!-- VEHICLE SERVICE SHORTCUT — picks reg automatically -->
+<div class="overlay" id="veh-svc-modal">
+<div class="modal" style="max-width:480px">
+  <div class="modal-title">🔧 Vehicle Service / Maintenance</div>
+  <div id="veh-svc-info" style="background:var(--amber-bg);border-radius:var(--radius);padding:10px 13px;margin-bottom:14px;font-size:12px;color:var(--amber);font-weight:600"></div>
+  <div class="fgrid">
+    <div class="fg full"><label class="flabel">Registration (auto-filled)</label><input id="vsvc-reg" type="text" readonly style="background:var(--surface2);font-weight:800"></div>
+    <div class="fg"><label class="flabel">Date *</label><input id="vsvc-date" type="date"></div>
+    <div class="fg"><label class="flabel">Type</label>
+      <div class="gcb-wrap">
+        <input id="vsvc-type-input" type="text" value="Annual Service" autocomplete="off" oninput="filterGcb('vsvc-type-drop',this.value)" onfocus="openGcb('vsvc-type-drop')" onblur="setTimeout(()=>closeGcb('vsvc-type-drop'),200)">
+        <div class="gcb-drop" id="vsvc-type-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('vsvc-type-input','vsvc-type-drop','Annual Service')">Annual Service</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('vsvc-type-input','vsvc-type-drop','Routine Inspection')">Routine Inspection</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('vsvc-type-input','vsvc-type-drop','Repair')">Repair</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('vsvc-type-input','vsvc-type-drop','Tyre Change')">Tyre Change</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('vsvc-type-input','vsvc-type-drop','Oil Change')">Oil Change</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('vsvc-type-input','vsvc-type-drop','Brake Service')">Brake Service</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('vsvc-type-input','vsvc-type-drop','Emergency Call-out')">Emergency Call-out</div>
+        </div>
+      </div>
+    </div>
+    <div class="fg"><label class="flabel">Service Provider</label><input id="vsvc-tech" type="text" placeholder="Garage or company name"></div>
+    <div class="fg"><label class="flabel">Result</label>
+      <div class="gcb-wrap">
+        <input id="vsvc-result-input" type="text" value="Completed" autocomplete="off" oninput="filterGcb('vsvc-result-drop',this.value)" onfocus="openGcb('vsvc-result-drop')" onblur="setTimeout(()=>closeGcb('vsvc-result-drop'),200)">
+        <div class="gcb-drop" id="vsvc-result-drop">
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('vsvc-result-input','vsvc-result-drop','Completed')">Completed</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('vsvc-result-input','vsvc-result-drop','Pass')">Pass</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('vsvc-result-input','vsvc-result-drop','Fail')">Fail</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('vsvc-result-input','vsvc-result-drop','Requires Follow-up')">Requires Follow-up</div>
+          <div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('vsvc-result-input','vsvc-result-drop','In Progress')">In Progress</div>
+        </div>
+      </div>
+    </div>
+    <div class="fg"><label class="flabel">Next Service Due</label><input id="vsvc-next" type="date"></div>
+    <!-- Service charge optional -->
+    <div class="fg full">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <label class="flabel" style="margin:0">Service Charge (optional)</label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);cursor:pointer">
+          <input type="checkbox" id="vsvc-charge-toggle" onchange="toggleVsvcCharge()"> Include cost
+        </label>
+      </div>
+      <div id="vsvc-charge-fields" style="display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div class="fg" style="margin:0"><label class="flabel">Amount</label><input id="vsvc-amt" type="number" placeholder="0.00" min="0" step="0.01"></div>
+          <div class="fg" style="margin:0"><label class="flabel">Currency</label><input id="vsvc-cur" type="text" value="GHS" style="width:100%"></div>
+          <div class="fg" style="margin:0"><label class="flabel">Invoice Ref</label><input id="vsvc-ref" type="text" placeholder="Invoice no."></div>
+        </div>
+      </div>
+    </div>
+    <div class="fg full"><label class="flabel">Notes</label><textarea id="vsvc-notes" placeholder="What was done, parts replaced, findings..."></textarea></div>
+  </div>
+  <div class="faction"><button class="btn" onclick="closeM('veh-svc-modal')">Cancel</button><button class="btn btn-primary" onclick="saveVehSvc()">Save Service Record</button></div>
+</div>
+</div>
+
+<!-- ASSIGNED ITEMS VIEW MODAL -->
+<div class="overlay" id="asgn-view-modal">
+<div class="modal" style="max-width:640px">
+  <div class="modal-title">👁 Currently Assigned Items</div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+    <input type="text" id="asgn-view-search" placeholder="Search by person or asset..." style="flex:1;padding:7px 11px;border:1px solid var(--border);border-radius:var(--radius);font-size:12px;font-family:inherit;background:var(--surface);color:var(--text)" oninput="renderAsgnView()">
+    <select id="asgn-view-cat" onchange="renderAsgnView()" style="padding:7px 11px;border:1px solid var(--border);border-radius:var(--radius);font-size:12px;font-family:inherit;background:var(--surface);color:var(--text)"><option value="">All Categories</option><option>IT Equipment</option><option>Safety Equipment</option><option>Vehicle</option><option>Document</option></select>
+  </div>
+  <div class="assigned-list" id="asgn-view-list"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+    <span id="asgn-view-count" style="font-size:11px;color:var(--text3)"></span>
+    <button class="btn" onclick="closeM('asgn-view-modal')">Close</button>
+  </div>
+</div>
+</div>
+
+<!-- STATUS CHANGE MODAL -->
+<div class="overlay" id="status-modal">
+<div class="modal" style="max-width:360px">
+  <div class="modal-title">🔄 Change Asset Status</div>
+  <div id="status-asset-name" style="font-size:13px;font-weight:600;margin-bottom:12px;padding:9px;background:var(--surface2);border-radius:var(--radius)"></div>
+  <div class="fg"><label class="flabel">New Status</label><select id="status-new"></select></div>
+  <div class="fg" style="margin-top:8px"><label class="flabel">Reason / Note (optional)</label><textarea id="status-note" placeholder="Why is the status changing?" style="min-height:56px"></textarea></div>
+  <div class="faction"><button class="btn" onclick="closeM('status-modal')">Cancel</button><button class="btn btn-primary" onclick="applyStatusChange()">Update Status</button></div>
+</div>
+</div>
+
+<script>
+
+// ===== JSONBIN CONFIG =====
+// HOW TO SETUP:
+// 1. Go to https://jsonbin.io and create a free account
+// 2. Get your Master Key from Account > API Keys
+// 3. The system will auto-create bins on first save
+// 4. Enter your Master Key in Settings > JSONBin Setup
+
+const JSONBIN_BASE = 'https://api.jsonbin.io/v3';
+let _jbKey = ''; // Set via Settings page or loaded from localStorage
+
+function getJBKey(){return _jbKey||localStorage.getItem('ims-jb-key')||'';}
+function setJBKey(k){_jbKey=k;localStorage.setItem('ims-jb-key',k);}
+
+function getBinIds(){
+  try{return JSON.parse(localStorage.getItem('ims-bin-ids')||'{}')}catch(e){return{}}
+}
+function setBinId(name,id){
+  const bins=getBinIds();bins[name]=id;
+  localStorage.setItem('ims-bin-ids',JSON.stringify(bins));
+}
+
+// Fetch all bin IDs from JSONBin by name, cache locally
+async function ensureBinId(binName){
+  const key=getJBKey();if(!key)return null;
+  const bins=getBinIds();
+  if(bins[binName])return bins[binName];
+  // Not cached — search JSONBin for a bin with this name
+  try{
+    const r=await fetch(`${JSONBIN_BASE}/b?limit=50`,{
+      headers:{'X-Master-Key':key}
+    });
+    if(!r.ok)return null;
+    const list=await r.json();
+    // list is array of {record, snippetMeta:{name,...}}
+    for(const item of list){
+      const n=(item.snippetMeta&&item.snippetMeta.name)||'';
+      if(n==='ims-'+binName){
+        setBinId(binName,item.record);
+        return item.record;
+      }
+    }
+  }catch(e){console.error('ensureBinId search error:',e);}
+  return null; // will be created on first jbSet
+}
+
+async function jbGet(binName){
+  const key=getJBKey();if(!key)return null;
+  // Try cached first, then search
+  let id=getBinIds()[binName]||(await ensureBinId(binName));
+  if(!id)return null;
+  try{
+    const r=await fetch(`${JSONBIN_BASE}/b/${id}/latest`,{
+      headers:{'X-Master-Key':key,'X-Bin-Meta':'false'}
+    });
+    if(!r.ok){
+      // If 404, bin may be deleted — clear cached id
+      if(r.status===404)setBinId(binName,null);
+      return null;
+    }
+    const d=await r.json();
+    return d.record!==undefined?d.record:d;
+  }catch(e){console.error('jbGet',binName,e);return null;}
+}
+
+async function jbSet(binName,data){
+  const key=getJBKey();if(!key){console.warn('No JSONBin key set');return;}
+  // Try cached, then search
+  let id=getBinIds()[binName]||(await ensureBinId(binName));
+  try{
+    if(id){
+      const r=await fetch(`${JSONBIN_BASE}/b/${id}`,{
+        method:'PUT',
+        headers:{'Content-Type':'application/json','X-Master-Key':key},
+        body:JSON.stringify(data)
+      });
+      if(!r.ok){const t=await r.text();console.error('jbSet update error:',t);}
+    } else {
+      // Create new bin
+      const r=await fetch(`${JSONBIN_BASE}/b`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-Master-Key':key,'X-Bin-Name':'ims-'+binName,'X-Bin-Private':'true'},
+        body:JSON.stringify(data)
+      });
+      if(r.ok){const d=await r.json();setBinId(binName,d.metadata.id);}
+      else{const t=await r.text();console.error('jbSet create error:',t);}
+    }
+  }catch(e){console.error('jbSet',binName,e);}
+}
+
+// ===== DB: LOAD ALL DATA ON LOGIN =====
+async function loadAllFromDB(){
+  const key=getJBKey();
+  if(!key){showDBStatus('');renderAll();return;}
+  try{
+    showDBStatus('Loading data...');
+    const [assets,ops,config] = await Promise.all([
+      jbGet('assets'), jbGet('ops'), jbGet('config')
+    ]);
+    if(assets){
+      S.assets.it = assets.it||[];
+      S.assets.safety = assets.safety||[];
+      S.assets.vehicles = assets.vehicles||[];
+      S.assets.documents = assets.documents||[];
+    }
+    if(ops){
+      S.assignments = ops.assignments||[];
+      S.movement = ops.movement||[];
+      S.maintenance = ops.maintenance||[];
+      S.receives = ops.receives||[];
+      S.spoilt = ops.spoilt||[];
+      S.alerts = ops.alerts||[];
+    }
+    if(config){
+      if(config.company) S.company=config.company;
+      if(config.branch) S.branch=config.branch;
+      if(config.manager) S.manager=config.manager;
+      if(config.password) S.password=config.password;
+      if(config.managerPassword) S.managerPassword=config.managerPassword;
+      // Re-apply company info
+      applyCompany();
+      const sc=document.getElementById('set-co');if(sc)sc.value=S.company||'';
+      const sm=document.getElementById('set-mgr');if(sm)sm.value=S.manager||'';
+      const sbr=document.getElementById('set-branch');if(sbr)sbr.value=S.branch||'';
+    }
+    showDBStatus('');
+    renderAll();
+  }catch(e){
+    showDBStatus('⚠ Could not load data: '+e.message,true);
+    console.error('loadAllFromDB error:',e);
+    renderAll();
+  }
+}
+
+// Save the full assets bin
+async function dbSaveAssets(){
+  await jbSet('assets',{
+    it:S.assets.it, safety:S.assets.safety,
+    vehicles:S.assets.vehicles, documents:S.assets.documents
+  });
+}
+
+// Save the full ops bin
+async function dbSaveOps(){
+  await jbSet('ops',{
+    assignments:S.assignments, movement:S.movement,
+    maintenance:S.maintenance, receives:S.receives,
+    spoilt:S.spoilt, alerts:S.alerts
+  });
+}
+
+// Save settings/config bin (includes passwords)
+async function dbSaveConfig(){
+  await jbSet('config',{
+    company:S.company, branch:S.branch, manager:S.manager,
+    password:S.password, managerPassword:S.managerPassword
+  });
+}
+
+// Compat wrappers (called at various save points)
+async function dbSaveAsset(asset,category){await dbSaveAssets();}
+async function dbSaveAssignment(a){await dbSaveOps();}
+async function dbSaveMovement(m){await dbSaveOps();}
+async function dbSaveMaintenance(m){await dbSaveOps();}
+async function dbSaveReceive(r){await dbSaveOps();}
+async function dbSaveSpoilt(s){await dbSaveOps();}
+async function dbUpdateAssetStatus(id,status){await dbSaveAssets();}
+
+// ===== DB STATUS INDICATOR =====
+function showDBStatus(msg,isError=false){
+  let el=document.getElementById('db-status');
+  if(!el)return;
+  el.textContent=msg;
+  el.style.color=isError?'var(--red)':'var(--text3)';
+  el.style.display=msg?'block':'none';
+}
+
+// ===== SAVE STATUS INDICATOR =====
+let _saveTimer=null;
+function showSaveStatus(state){
+  const el=document.getElementById('save-status');
+  if(!el)return;
+  clearTimeout(_saveTimer);
+  if(state==='saving'){
+    el.textContent='💾 Saving...';
+    el.style.display='inline-block';
+    el.style.background='var(--blue-bg)';
+    el.style.color='var(--blue)';
+  } else if(state==='saved'){
+    el.textContent='✅ Saved';
+    el.style.display='inline-block';
+    el.style.background='var(--green-bg)';
+    el.style.color='var(--green)';
+    _saveTimer=setTimeout(()=>{el.style.display='none';},3000);
+  } else if(state==='error'){
+    el.textContent='❌ Save failed';
+    el.style.display='inline-block';
+    el.style.background='var(--red-bg)';
+    el.style.color='var(--red)';
+    _saveTimer=setTimeout(()=>{el.style.display='none';},5000);
+  }
+}
+
+// ===== FORGOT PASSWORD FLOW =====
+function showForgotPW(){openM('forgot-pw-modal');}
+async function doForgotPW(){
+  const key=document.getElementById('fp-masterkey').value.trim();
+  const newAdmin=document.getElementById('fp-admin-pw').value;
+  const newMgr=document.getElementById('fp-mgr-pw').value;
+  const msgEl=document.getElementById('fp-msg');
+  function fpMsg(txt,isErr){msgEl.textContent=txt;msgEl.style.display='block';msgEl.style.background=isErr?'var(--red-bg)':'var(--green-bg)';msgEl.style.color=isErr?'var(--red)':'var(--green)';}
+  if(!key){fpMsg('Please enter your JSONBin Master Key.',true);return;}
+  if(!newAdmin&&!newMgr){fpMsg('Please enter at least one new password.',true);return;}
+  if((newAdmin&&newAdmin.length<4)||(newMgr&&newMgr.length<4)){fpMsg('Passwords must be at least 4 characters.',true);return;}
+  // Verify key by trying to list bins
+  try{
+    const r=await fetch('https://api.jsonbin.io/v3/b?limit=1',{headers:{'X-Master-Key':key}});
+    if(!r.ok){fpMsg('Invalid Master Key. Check your jsonbin.io account.',true);return;}
+  }catch(e){fpMsg('Could not reach JSONBin. Check your internet.',true);return;}
+  // Key is valid — set it and update passwords
+  setJBKey(key);
+  if(newAdmin) S.password=newAdmin;
+  if(newMgr) S.managerPassword=newMgr;
+  await dbSaveConfig();
+  fpMsg('Password reset successfully! You can now log in.',false);
+  document.getElementById('fp-admin-pw').value='';
+  document.getElementById('fp-mgr-pw').value='';
+  document.getElementById('fp-masterkey').value='';
+  setTimeout(()=>closeM('forgot-pw-modal'),2000);
+}
+
+// ========== STATE ==========
+let S={
+  company:'',branch:'',manager:'',password:'admin123', managerPassword:'manager123',
+  user:{name:'',role:'admin',dept:''},
+  pendingFileAttach:null,
+  assets:{it:[],safety:[],vehicles:[],documents:[]},
+  services:[],receives:[],assignments:[],
+  movement:[],spoilt:[],maintenance:[],alerts:[]
+};
+
+// ========== AUTH ==========
+let _selRoleVal='admin';
+function selRole2(r){_selRoleVal=r;document.getElementById('rc-admin').classList.toggle('sel',r==='admin');document.getElementById('rc-manager').classList.toggle('sel',r==='manager');document.getElementById('dept-row').style.display=r==='manager'?'block':'none'}
+window.selRole=selRole2;
+function doLogin(){
+  const co=document.getElementById('ci').value.trim();
+  const pw=document.getElementById('lp').value;
+  const nm=document.getElementById('ln').value.trim();
+  if(!co){alert('Please enter your company name.');return}
+  if(!nm){alert('Please enter your name.');return}
+  if(!pw){alert('Please enter your password.');return}
+  const role=_selRoleVal;
+  // Separate passwords for admin and manager
+  const correctPw=role==='admin'?S.password:S.managerPassword;
+  if(pw!==correctPw){
+    alert(role==='admin'?'Incorrect admin password.':'Incorrect manager password.');
+    return;
+  }
+  const dept=document.getElementById('ld')?document.getElementById('ld').value:'';
+  S.company=co;
+  S.user={name:nm,role,dept};
+  applyCompany();
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').classList.add('show');
+  document.getElementById('tb-av').textContent=nm.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('tb-name').textContent=nm;
+  document.getElementById('tb-role').textContent=role==='admin'?'ADMIN':'MGR – '+(dept.split(' ')[0]||'').toUpperCase();
+  document.getElementById('dash-sub').textContent='Welcome, '+nm+(role==='manager'?' ('+dept+')':'')+' — '+S.company;
+  document.querySelectorAll('.admin-only').forEach(e=>e.style.display=role==='admin'?'':'none');
+  document.body.classList.toggle('role-manager',role==='manager');
+  document.body.classList.toggle('role-admin',role==='admin');
+  // Safe settings fields (admin only page, guarded)
+  const sc=document.getElementById('set-co');if(sc)sc.value=S.company;
+  const sm=document.getElementById('set-mgr');if(sm)sm.value=S.manager||'';
+  const sb=document.getElementById('set-branch');if(sb)sb.value=S.branch||'';
+  updateCfg();
+  loadAllFromDB();
+}
+function doLogout(){document.getElementById('login-screen').style.display='flex';document.getElementById('app').classList.remove('show')}
+function applyCompany(){
+  document.getElementById('tb-co').textContent=S.company||'IMS';
+  document.getElementById('tb-sub').textContent=(S.branch||'Head Office')+' · Inventory Management';
+  document.getElementById('lc').textContent=S.company||'Your Company';
+}
+function applySettings(){S.company=document.getElementById('set-co').value||S.company;S.manager=document.getElementById('set-mgr').value||S.manager;S.branch=document.getElementById('set-branch').value||S.branch;applyCompany();updateCfg()}
+function saveSettings(){applySettings();dbSaveConfig();alert('Settings saved.');}
+function changePW(){
+  const np=document.getElementById('set-pw').value;
+  if(!np||np.length<4){alert('Minimum 4 characters.');return}
+  S.password=np;
+  document.getElementById('set-pw').value='';
+  dbSaveConfig();
+  alert('Admin password updated and saved.');
+}
+function changeMgrPW(){
+  const np=document.getElementById('set-mgr-pw').value;
+  if(!np||np.length<4){alert('Minimum 4 characters.');return}
+  S.managerPassword=np;
+  document.getElementById('set-mgr-pw').value='';
+  dbSaveConfig();
+  alert('Manager password updated and saved.');
+}
+function updateCfg(){const all=allAssets();const g=id=>document.getElementById(id);if(g("cfg-co"))g("cfg-co").textContent=S.company||"-";if(g("cfg-mgr"))g("cfg-mgr").textContent=S.manager||"-";if(g("cfg-branch"))g("cfg-branch").textContent=S.branch||"-";if(g("cfg-total"))g("cfg-total").textContent=all.length+" assets"}
+
+// ========== UTILS ==========
+const today=()=>new Date().toISOString().slice(0,10);
+const allAssets=()=>[...S.assets.it,...S.assets.safety,...S.assets.vehicles,...S.assets.documents];
+const nextId=(arr,pfx)=>pfx+'-'+(arr.length+1).toString().padStart(3,'0');
+const sb=(s)=>{const m={'In Use':'green','Active':'green','Valid':'green','Pass':'green','OK':'green','Completed':'green','Assigned':'teal','In Storage':'blue','Scheduled':'blue','Awaiting Processing':'blue','Under Inspection':'blue','In Progress':'amber','Due for Service':'amber','Service Due':'amber','Expiring Soon':'amber','Requires Follow-up':'amber','Under Service':'amber','In Transit':'amber','Pending Approval':'amber','Decommissioned':'gray','Returned to Owner':'gray','Fail':'red','Expired':'red','Overdue':'red','Faulty':'red','Written Off':'red','Damaged / Faulty':'red','Stolen / Lost':'red','Disposed / Sold':'gray','End of Life':'gray','Assigned':'teal'};const c=m[s]||'gray';return`<span class="badge b-${c}">${s}</span>`};
+const catTag=c=>{const m={'IT Equipment':'<span class="badge b-blue">IT</span>','Facility & Safety':'<span class="badge b-red">Facility</span>','Safety Equipment':'<span class="badge b-red">Safety</span>','Vehicle':'<span class="badge b-amber">Vehicle</span>','Document':'<span class="badge b-purple">Doc</span>'};return m[c]||'<span class="badge b-gray">Other</span>'};
+
+// Vehicle service button now opens dedicated vehicle modal with auto-filled reg
+const btnVehSvc=v=>{
+  const serviced=S.maintenance.some(m=>m.asset&&m.asset.includes(v.id));
+  if(serviced){
+    const last=S.maintenance.filter(m=>m.asset&&m.asset.includes(v.id))[0];
+    return`<button class="btn btn-sm mgr-hide" style="color:var(--green);border-color:var(--green)" onclick="event.stopPropagation();openVehSvc('${v.id}')">✓ ${last.type||'Serviced'}</button>`;
+  }
+  return`<button class="btn btn-sm mgr-hide" onclick="event.stopPropagation();openVehSvc('${v.id}')">+ Service</button>`;
+};
+const btnSvc=(name,asset)=>{
+  const serviced=asset&&S.maintenance.some(m=>m.asset&&m.asset.includes(asset.id));
+  if(serviced){
+    const last=S.maintenance.filter(m=>m.asset&&m.asset.includes(asset.id))[0];
+    return`<button class="btn btn-sm mgr-hide" style="color:var(--green);border-color:var(--green)" onclick="event.stopPropagation();prefillMaint('${(name).replace(/'/g,"\\'")}');openM('maint-modal')">✓ ${last.type||'Serviced'}</button>`;
+  }
+  return`<button class="btn btn-sm mgr-hide" onclick="event.stopPropagation();prefillMaint('${(name).replace(/'/g,"\\'")}');openM('maint-modal')">+ Service</button>`;
+};
+const btnAsgn=(id,asset)=>{
+  const isAssigned=asset&&['In Use','Assigned','Active'].includes(asset.status)&&S.assignments.some(a=>a.assetId===id&&a.status==='Assigned');
+  if(isAssigned){
+    const who=S.assignments.filter(a=>a.assetId===id&&a.status==='Assigned')[0];
+    return`<button class="btn btn-sm mgr-hide" style="color:var(--teal-mid);border-color:var(--teal-mid)" onclick="event.stopPropagation();prefillAsgn('${id}');openM('asgn-modal')">✓ ${who?who.to.split(' ')[0]:'Assigned'}</button>`;
+  }
+  return`<button class="btn btn-sm mgr-hide" onclick="event.stopPropagation();prefillAsgn('${id}');openM('asgn-modal')">Assign</button>`;
+};
+
+function prefillMaint(n){
+  document.getElementById('mn-asset').value=n;
+  document.getElementById('mn-date').value=today();
+}
+function prefillAsgn(id){
+  const sel=document.getElementById('asgn-asset-sel');
+  if(sel) sel.value=id||'';
+  document.getElementById('asgn-date').value=today();
+}
+
+// ===== GENERIC COMBOBOX =====
+function openGcb(dropId){const d=document.getElementById(dropId);if(d)d.classList.add('open')}
+function closeGcb(dropId){const d=document.getElementById(dropId);if(d)d.classList.remove('open')}
+function filterGcb(dropId,val){
+  const d=document.getElementById(dropId);if(!d)return;
+  d.classList.add('open');
+  const opts=d.querySelectorAll('.gcb-opt:not(.gcb-custom)');
+  let any=false;
+  opts.forEach(o=>{const show=!val||o.textContent.toLowerCase().includes(val.toLowerCase());o.style.display=show?'':'none';if(show)any=true});
+  // custom option
+  let cust=d.querySelector('.gcb-custom');
+  if(val&&!any){
+    if(!cust){cust=document.createElement('div');cust.className='gcb-opt gcb-custom';d.appendChild(cust)}
+    cust.textContent='+ Use "'+val+'"';cust.onclick=()=>{const inp=d.previousElementSibling||d.parentElement.querySelector('input');if(inp){inp.value=val}d.classList.remove('open')};cust.style.display='';
+  } else if(cust) cust.style.display='none';
+}
+function pickGcb(inputId,dropId,val){
+  const inp=document.getElementById(inputId);if(inp)inp.value=val;
+  closeGcb(dropId);
+}
+
+// ===== CATEGORY COMBOBOX (Add Asset) =====
+const builtinCats=['IT Equipment','Facility & Safety','Vehicle','Document'];
+function openCatDrop(){document.getElementById('add-cat-drop').classList.add('open')}
+function closeCatDrop(){document.getElementById('add-cat-drop').classList.remove('open')}
+function filterCatDrop(){
+  const v=document.getElementById('add-cat-input').value.trim();
+  const drop=document.getElementById('add-cat-drop');
+  drop.classList.add('open');
+  const opts=drop.querySelectorAll('.combo-opt:not(#add-cat-custom-opt)');
+  opts.forEach(o=>{o.style.display=(!v||o.textContent.toLowerCase().includes(v.toLowerCase()))?'':'none'});
+  const custom=document.getElementById('add-cat-custom-opt');
+  if(v&&!builtinCats.map(c=>c.toLowerCase()).includes(v.toLowerCase())){custom.style.display='';custom.textContent='+ Use "'+v+'"';custom.onclick=()=>selectCat(v)}
+  else custom.style.display='none';
+  document.getElementById('add-cat').value=v;
+  updateAddTypes();
+}
+function selectCat(val){
+  document.getElementById('add-cat-input').value=val;
+  document.getElementById('add-cat').value=val;
+  closeCatDrop();updateAddTypes();
+  // Show sub-category row for Facility & Safety
+  document.getElementById('add-subcat-row').style.display=val==='Facility & Safety'?'block':'none';
+}
+function syncAddTypeHidden(){document.getElementById('add-type').value=document.getElementById('add-type-input').value}
+
+// ===== UPDATE TYPE DROPDOWN in Add modal =====
+function updateAddTypes(){
+  const cat=document.getElementById('add-cat').value||'IT Equipment';
+  const types={
+    'IT Equipment':['Laptop','Desktop','Server','UPS','Network Device','Printer','Monitor','Software License','Peripheral','Other IT'],
+    'Facility & Safety':['Fire Extinguisher','First Aid Kit','AED','PPE','Smoke Detector','Desk','Chair','Cabinet','Generator','HVAC Unit','CCTV Camera','Access Control','Plant','Other Facility'],
+    'Vehicle':['Car','Van','Minibus','Motorcycle','Truck','Other Vehicle'],
+    'Document':['Company Registration','Operating License','Tax','Insurance','Safety Compliance','Permit','Contract','Certificate','Other Document']
+  };
+  const opts=(types[cat]||['Other']);
+  const inp=document.getElementById('add-type-input');
+  const drop=document.getElementById('add-type-drop');
+  if(!inp||!drop)return;
+  drop.innerHTML=opts.map(o=>`<div class="gcb-opt" onmousedown="event.preventDefault();pickGcb('add-type-input','add-type-drop','${o}')">${o}</div>`).join('');
+  if(!inp.value||opts.includes(inp.value)){inp.value=opts[0];document.getElementById('add-type').value=opts[0]}
+  // Show attach section for all categories now
+  const as=document.getElementById('add-attach-section');
+  if(as) as.style.display='block';
+}
+function openAddFor(cat){
+  document.getElementById('add-cat').value=cat;
+  document.getElementById('add-cat-input').value=cat;
+  document.getElementById('add-subcat-row').style.display=cat==='Facility & Safety'?'block':'none';
+  updateAddTypes();openM('add-modal');
+}
+
+// ===== CASCADING CATEGORY→ASSET in Movement modal =====
+function populateMovAssets(){
+  const cat=document.getElementById('mov-cat').value;
+  const sel=document.getElementById('mov-asset-sel');
+  sel.innerHTML='<option value="">— Select asset —</option>';
+  if(!cat||cat==='Other'){sel.innerHTML='<option value="">Type manually below</option>';return}
+  const map={'IT Equipment':S.assets.it,'Facility & Safety':S.assets.safety,'Vehicle':S.assets.vehicles,'Document':S.assets.documents};
+  const arr=map[cat]||[];
+  arr.forEach(a=>sel.add(new Option(`${a.id} – ${a.name}${a.reg?' ('+a.reg+')':''}`,a.id)));
+}
+
+// ===== CASCADING CATEGORY→ASSET in Maintenance modal =====
+function populateMaintAssets(){
+  const cat=document.getElementById('mn-cat').value;
+  const sel=document.getElementById('mn-asset-sel');
+  sel.innerHTML='<option value="">— Select asset (or type below) —</option>';
+  if(!cat||cat==='Other')return;
+  const map={'IT Equipment':S.assets.it,'Facility & Safety':S.assets.safety,'Vehicle':S.assets.vehicles,'Document':S.assets.documents};
+  const arr=map[cat]||[];
+  arr.forEach(a=>sel.add(new Option(`${a.id} – ${a.name}${a.reg?' ('+a.reg+')':''}`,a.id)));
+}
+function syncMaintAsset(){
+  const sel=document.getElementById('mn-asset-sel');
+  if(sel.value){
+    const a=allAssets().find(x=>x.id===sel.value);
+    if(a) document.getElementById('mn-asset').value=`${a.id} – ${a.name}${a.reg?' – '+a.reg:''}`;
+  }
+}
+
+// ===== CASCADING for Spoilt =====
+function populateSpoiltAssets(){
+  const cat=document.getElementById('sp-cat').value;
+  const sel=document.getElementById('sp-asset-sel');
+  sel.innerHTML='<option value="">— Select asset —</option>';
+  if(!cat||cat==='Other')return;
+  const map={'IT Equipment':S.assets.it,'Facility & Safety':S.assets.safety,'Vehicle':S.assets.vehicles,'Document':S.assets.documents};
+  const arr=map[cat]||[];
+  arr.forEach(a=>sel.add(new Option(`${a.id} – ${a.name}`,a.id)));
+}
+
+// ===== VEHICLE SERVICE SHORTCUT =====
+let _vsvcTarget=null;
+function openVehSvc(id){
+  const v=S.assets.vehicles.find(x=>x.id===id);
+  if(!v)return;
+  _vsvcTarget=v;
+  document.getElementById('vsvc-reg').value=v.reg;
+  document.getElementById('veh-svc-info').textContent=v.name+' – '+v.reg;
+  document.getElementById('vsvc-date').value=today();
+  document.getElementById('vsvc-next').value='';
+  document.getElementById('vsvc-tech').value='';
+  document.getElementById('vsvc-notes').value='';
+  document.getElementById('vsvc-type-input').value='Annual Service';
+  document.getElementById('vsvc-result-input').value='Completed';
+  openM('veh-svc-modal');
+}
+function toggleVsvcCharge(){document.getElementById('vsvc-charge-fields').style.display=document.getElementById('vsvc-charge-toggle').checked?'block':'none'}
+function saveVehSvc(){
+  if(!_vsvcTarget){closeM('veh-svc-modal');return}
+  const date=document.getElementById('vsvc-date').value;
+  const tech=document.getElementById('vsvc-tech').value||'Not specified';
+  const type=document.getElementById('vsvc-type-input').value;
+  const result=document.getElementById('vsvc-result-input').value;
+  const next=document.getElementById('vsvc-next').value;
+  const notes=document.getElementById('vsvc-notes').value;
+  const asset=`${_vsvcTarget.id} – ${_vsvcTarget.name} (${_vsvcTarget.reg})`;
+  let chargeStr='';
+  if(document.getElementById('vsvc-charge-toggle').checked){
+    const amt=document.getElementById('vsvc-amt').value;
+    const cur=document.getElementById('vsvc-cur').value||'GHS';
+    const ref=document.getElementById('vsvc-ref').value;
+    if(amt) chargeStr=` | Cost: ${cur} ${parseFloat(amt).toFixed(2)}${ref?' ('+ref+')':''}`;
+  }
+  // Add to maintenance log
+  const ref=nextId(S.maintenance,'MT');
+  S.maintenance.unshift({ref,date,asset,cat:'Vehicle',type,by:tech,result,nextDue:next||'TBD',status:result==='Completed'||result==='Pass'?'Completed':'Scheduled',notes:notes+chargeStr});
+  // Update vehicle record
+  _vsvcTarget.lastService=date;
+  if(next) _vsvcTarget.nextService=next;
+  if(result==='Completed'||result==='Pass') _vsvcTarget.status='Active';
+  // Auto movement entry
+  S.movement.unshift({ref:nextId(S.movement,'MV'),date,asset,cat:'Vehicle',from:'Company Premises',to:tech,mover:S.user.name,auth:S.user.name,reason:type,status:'Completed'});
+  S.alerts.unshift({type:'green',title:'Vehicle Service Logged',desc:`${ref} — ${_vsvcTarget.name} ${_vsvcTarget.reg}. ${result}.`,time:'Just now'});
+  // Persist to Supabase
+  dbSaveMaintenance(S.maintenance[0]);
+  if(S.movement.length) dbSaveMovement(S.movement[0]);
+  closeM('veh-svc-modal');renderAll();
+  showSaveStatus('saving');
+  dbSaveAssets().then(()=>showSaveStatus('saved')).catch(e=>{showSaveStatus('error');console.error(e);});
+}
+
+// ===== TOGGLE CHARGE FIELDS =====
+function toggleChargeFields(){document.getElementById('mn-charge-fields').style.display=document.getElementById('mn-charge-toggle').checked?'block':'none'}
+
+// ===== RENDER TABLES =====
+function managerDeptFilter(a){
+  // If admin, see everything. If manager, only see assets whose dept matches login dept
+  if(!S.user||S.user.role!=='manager')return true;
+  const userDept=S.user.dept||'';
+  if(!userDept)return true;
+  const assetDept=a.dept||a.department||'';
+  return !assetDept||assetDept===userDept||assetDept==='All / Company-wide';
+}
+function renderTb(type){
+  const s=(document.getElementById('s-'+type)||{value:''}).value.toLowerCase();
+  const fs=(document.getElementById('f-'+type+'-s')||{value:''}).value;
+  const fsub=(document.getElementById('f-'+type+'-sub')||{value:''}).value;
+  function row(a){
+    if(type==='it') return`<tr class="clickable" onclick="openAssetDetail('it','${a.id}')"><td><code style="font-size:10px;color:var(--blue)">${a.id}</code></td><td><strong>${a.name}</strong><br><span style="font-size:10px;color:var(--text3)">${a.serial||''}</span></td><td><span class="badge b-gray">${a.type}</span></td><td style="font-size:11px;color:var(--text2)">${a.loc}</td><td>${sb(a.status)} <button class="btn-status mgr-hide" onclick="event.stopPropagation();openStatusChange('it','${a.id}')">✎</button></td><td style="font-size:10px;color:var(--text3);max-width:140px">${a.notes||'—'}</td><td onclick="event.stopPropagation()"><span class="mgr-hide">${btnSvc(a.id+' – '+a.name,a)} ${btnAsgn(a.id,a)}</span></td></tr>`;
+    if(type==='safety') return`<tr class="clickable" onclick="openAssetDetail('safety','${a.id}')"><td><code style="font-size:10px;color:var(--red)">${a.id}</code></td><td><strong>${a.name}</strong></td><td><span class="badge b-gray">${a.subcat||a.type}</span></td><td style="font-size:11px;color:var(--text2)">${a.loc}</td><td style="font-weight:800">${a.qty}</td><td style="font-size:11px">${a.lastService||'—'}</td><td style="font-size:11px;font-weight:600;color:${a.status==='Due for Service'?'var(--amber)':'var(--text2)'}">${a.nextService||'—'}</td><td>${sb(a.status)} <button class="btn-status mgr-hide" onclick="event.stopPropagation();openStatusChange('safety','${a.id}')">✎</button></td><td style="font-size:10px;color:var(--text3);max-width:120px">${a.notes||'—'}</td><td onclick="event.stopPropagation()"><span class="mgr-hide">${btnSvc(a.id+' – '+a.name,a)} ${btnAsgn(a.id,a)}</span></td></tr>`;
+    if(type==='vehicles') return`<tr class="clickable" onclick="openAssetDetail('vehicles','${a.id}')"><td><code style="font-size:10px;color:var(--amber)">${a.id}</code></td><td><strong>${a.name}</strong></td><td style="font-family:monospace;font-size:11px;font-weight:800">${a.reg}</td><td style="font-size:11px">${a.assigned}</td><td style="font-size:11px;color:${new Date(a.insurance)<new Date()?'var(--red)':'var(--text2)'}">${a.insurance}</td><td style="font-size:11px">${a.lastService}</td><td style="font-size:11px;font-weight:600;color:${a.status==='Service Due'?'var(--amber)':'var(--text2)'}">${a.nextService}</td><td>${sb(a.status)} <button class="btn-status mgr-hide" onclick="event.stopPropagation();openStatusChange('vehicles','${a.id}')">✎</button></td><td style="font-size:10px;color:var(--text3);max-width:120px">${a.notes||'—'}</td><td onclick="event.stopPropagation()"><span class="mgr-hide">${btnVehSvc(a)}</span></td></tr>`;
+    if(type==='documents'||type==='docs') return`<tr class="clickable" onclick="openAssetDetail('documents','${a.id}')"><td><code style="font-size:10px;color:var(--purple)">${a.id}</code></td><td><strong>${a.name}</strong></td><td><span class="badge b-gray">${a.type}</span></td><td style="font-size:11px;color:var(--text2)">${a.issuedBy||'—'}</td><td style="font-size:11px">${a.issueDate||'—'}</td><td style="font-size:11px;font-weight:600;color:${a.status==='Expiring Soon'?'var(--amber)':a.status==='Expired'?'var(--red)':'var(--text2)'}">${a.expiry||'—'}</td><td>${sb(a.status)}</td><td onclick="event.stopPropagation()">${attachHTMLViewable(a.attachments)}</td><td style="font-size:10px;color:var(--text3);max-width:100px">${a.notes||'—'}</td><td onclick="event.stopPropagation()"><button class="btn btn-sm mgr-hide" onclick="openDocAttach('${a.id}')">📎</button></td></tr>`;
+  }
+  const key=type==='documents'?'documents':type;
+  const data=S.assets[key]||[];
+  const filtered=data.filter(a=>{
+    const t=JSON.stringify(a).toLowerCase();
+    return managerDeptFilter(a)&&(!s||t.includes(s))&&(!fs||(a.status||'')===fs)&&(!fsub||
+      (a.subcat||'')===fsub||
+      (a.type||'')===fsub)
+  });
+  const tbody=document.getElementById('tb-'+(type==='documents'?'docs':type));
+  if(tbody) tbody.innerHTML=filtered.map(row).join('')||`<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:20px">No records found</td></tr>`;
+  updateCounts();
+}
+
+function renderMov(){
+  const s=(document.getElementById('s-mov')||{value:''}).value.toLowerCase();
+  const fc=(document.getElementById('f-mov-cat')||{value:''}).value;
+  const filtered=S.movement.filter(m=>{const t=JSON.stringify(m).toLowerCase();return(!s||t.includes(s))&&(!fc||m.cat===fc)});
+  const tb=document.getElementById('tb-mov');
+  if(tb) tb.innerHTML=filtered.map(m=>`<tr><td><code style="font-size:10px;color:var(--blue)">${m.ref}</code></td><td style="font-size:11px">${m.date}</td><td><strong>${m.asset}</strong></td><td>${catTag(m.cat)}</td><td style="font-size:11px">${m.from}</td><td style="font-size:11px">${m.to}</td><td style="font-size:11px;color:var(--text2)">${m.mover||'—'}</td><td style="font-size:11px;color:var(--text2)">${m.auth||'—'}</td><td style="font-size:10px;color:var(--text3);max-width:140px">${m.reason||'—'}</td><td>${sb(m.status)}</td></tr>`).join('')||'<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:20px">No movement records</td></tr>';
+  const nb=document.getElementById('nb-mov');if(nb)nb.textContent=S.movement.length;
+}
+
+function renderAsgn(){
+  const tb=document.getElementById('tb-asgn');
+  if(!tb)return;
+  tb.innerHTML=S.assignments.map(a=>`<tr><td><code style="font-size:10px">${a.ref}</code></td><td style="font-size:11px">${a.date}</td><td><code style="font-size:10px;color:var(--blue)">${a.assetId}</code></td><td><strong>${a.assetName}</strong></td><td>${catTag(a.cat)}</td><td style="font-weight:600;color:var(--blue)">${a.to}</td><td style="font-size:11px">${a.dept||'—'}</td><td style="font-size:11px">${a.cond}</td><td style="font-size:10px;color:var(--text3)">${a.notes||'—'}</td><td>${sb(a.status)}</td></tr>`).join('')||'<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:20px">No assignments</td></tr>';
+  const nb=document.getElementById('nb-asgn');if(nb)nb.textContent=S.assignments.length;
+}
+
+function renderRecv(){
+  const tb=document.getElementById('tb-recv');
+  if(!tb)return;
+  tb.innerHTML=S.receives.map(r=>`<tr><td><code style="font-size:10px">${r.ref}</code></td><td style="font-size:11px">${r.date}</td><td><strong>${r.name}</strong></td><td style="font-weight:800">${r.qty}</td><td style="font-size:11px">${r.from||'—'}</td><td style="font-size:11px">${r.by||'—'}</td><td><span class="badge b-gray" style="font-size:10px">${r.purpose}</span></td><td>${sb(r.status)}</td><td style="font-size:10px;color:var(--text3)">${r.notes||'—'}</td></tr>`).join('')||'<tr><td colspan="9" style="text-align:center;color:var(--text3);padding:20px">No receive records</td></tr>';
+  const nb=document.getElementById('nb-recv');if(nb)nb.textContent=S.receives.length;
+}
+
+function renderMaint(){
+  const s=(document.getElementById('s-maint')||{value:''}).value.toLowerCase();
+  const ft=(document.getElementById('f-maint-type')||{value:''}).value;
+  const fs=(document.getElementById('f-maint-status')||{value:''}).value;
+  const fcat=(document.getElementById('f-maint-cat')||{value:''}).value;
+  const fby=(document.getElementById('f-maint-by')||{value:''}).value.toLowerCase();
+  const fasset=(document.getElementById('f-maint-asset')||{value:''}).value.toLowerCase();
+  const fdfrom=(document.getElementById('f-maint-date-from')||{value:''}).value;
+  const fdto=(document.getElementById('f-maint-date-to')||{value:''}).value;
+  const filtered=S.maintenance.filter(r=>{
+    const t=JSON.stringify(r).toLowerCase();
+    return(!s||t.includes(s))&&(!ft||r.type===ft)&&(!fs||r.result===fs||r.status===fs)&&(!fcat||r.cat===fcat)&&(!fby||(r.by||'').toLowerCase().includes(fby))&&(!fasset||(r.asset||'').toLowerCase().includes(fasset))&&(!fdfrom||r.date>=fdfrom)&&(!fdto||r.date<=fdto)
+  });
+  const tb=document.getElementById('tb-maint');
+  if(tb) tb.innerHTML=filtered.map(r=>`<tr><td><code style="font-size:10px;color:var(--amber)">${r.ref}</code></td><td style="font-size:11px;font-weight:600">${r.date}</td><td><strong>${r.asset}</strong></td><td>${catTag(r.cat)}</td><td><span class="badge b-gray">${r.type}</span></td><td style="font-size:11px">${r.by||'—'}</td><td>${sb(r.result)}</td><td style="font-size:11px;color:var(--blue)">${r.cost||''}</td><td style="font-size:11px;color:var(--text2)">${r.nextDue||'—'}</td><td>${sb(r.status)}</td><td style="font-size:10px;color:var(--text3);max-width:160px">${r.notes||'—'}</td></tr>`).join('')||'<tr><td colspan="11" style="text-align:center;color:var(--text3);padding:20px">No maintenance records yet</td></tr>';
+  const nb=document.getElementById('nb-maint');if(nb)nb.textContent=S.maintenance.length;
+  const sum=document.getElementById('maint-filter-summary');
+  if(sum){const total=S.maintenance.length;sum.textContent=filtered.length===total?`${total} total records`:`Showing ${filtered.length} of ${total} records`}
+}
+function clearMaintFilters(){
+  ['s-maint','f-maint-by','f-maint-asset','f-maint-date-from','f-maint-date-to'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  ['f-maint-type','f-maint-status','f-maint-cat'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  renderMaint();
+}
+
+function renderSpoilt(){
+  const s=(document.getElementById('s-spoilt')||{value:''}).value.toLowerCase();
+  const fr=(document.getElementById('f-spoilt-reason')||{value:''}).value;
+  const filtered=S.spoilt.filter(r=>{const t=JSON.stringify(r).toLowerCase();return(!s||t.includes(s))&&(!fr||r.reason===fr)});
+  const tb=document.getElementById('tb-spoilt');
+  if(tb) tb.innerHTML=filtered.map(r=>`<tr><td><code style="font-size:10px;color:var(--red)">${r.ref}</code></td><td style="font-size:11px">${r.date}</td><td><code style="font-size:10px">${r.assetId||'—'}</code></td><td><strong>${r.assetName}</strong></td><td>${catTag(r.cat)}</td><td>${sb(r.reason)}</td><td style="font-size:11px">${r.by||'—'}</td><td style="font-size:11px">${r.auth||'—'}</td><td style="font-size:11px">${r.replacement||'No'}</td><td style="font-size:10px;color:var(--text3);max-width:160px">${r.notes||'—'}</td></tr>`).join('')||'<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:20px">No spoilt records yet</td></tr>';
+  const nb=document.getElementById('nb-spoilt');if(nb)nb.textContent=S.spoilt.length;
+}
+
+function renderAlerts(){
+  const el=document.getElementById('all-alerts');const dl=document.getElementById('dash-alerts-list');
+  const html=S.alerts.map(a=>`<div class="alert-item"><div class="adot ${a.type}"></div><div class="atext"><strong>${a.title}</strong> — ${a.desc}</div><div class="atime">${a.time}</div></div>`).join('')||'<div style="color:var(--text3);font-size:12px;padding:10px">No alerts</div>';
+  if(el)el.innerHTML=html;
+  if(dl)dl.innerHTML=S.alerts.slice(0,4).map(a=>`<div class="alert-item"><div class="adot ${a.type}"></div><div class="atext"><strong>${a.title}</strong> — ${a.desc}</div><div class="atime">${a.time}</div></div>`).join('');
+  const nb=document.getElementById('nb-alerts');if(nb){nb.textContent=S.alerts.filter(a=>a.type==='red'||a.type==='amber').length;nb.className='nbadge'+(S.alerts.some(a=>a.type==='red')?' red':'')}
+}
+
+function renderDashActivity(){
+  const el=document.getElementById('dash-activity');if(!el)return;
+  const recent=[...S.maintenance.slice(0,2).map(m=>({t:m.date,txt:`🛠 ${m.ref} — ${m.asset}`})),...S.movement.slice(0,2).map(m=>({t:m.date,txt:`↔ ${m.ref} — ${m.asset}`})),...S.assignments.slice(0,2).map(a=>({t:a.date,txt:`👥 ${a.ref} — ${a.assetName} → ${a.to}`}))].sort((a,b)=>b.t.localeCompare(a.t)).slice(0,5);
+  el.innerHTML=recent.map(r=>`<div style="padding:5px 0;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2)">${r.txt}<span style="float:right;color:var(--text3)">${r.t}</span></div>`).join('')||'<div style="color:var(--text3);font-size:11px">No recent activity</div>';
+}
+
+function updateCounts(){
+  const g=id=>document.getElementById(id);
+  const it=S.assets.it.length,sf=S.assets.safety.length,vh=S.assets.vehicles.length,dc=S.assets.documents.length;
+  if(g('nb-it'))g('nb-it').textContent=it;
+  if(g('nb-safety'))g('nb-safety').textContent=sf;
+  if(g('nb-vehicles'))g('nb-vehicles').textContent=vh;
+  if(g('nb-docs'))g('nb-docs').textContent=dc;
+  if(g('nb-recv'))g('nb-recv').textContent=S.receives.length;
+  if(g('nb-asgn'))g('nb-asgn').textContent=S.assignments.length;
+  if(g('nb-mov'))g('nb-mov').textContent=S.movement.length;
+  if(g('nb-maint'))g('nb-maint').textContent=S.maintenance.length;
+  if(g('nb-spoilt'))g('nb-spoilt').textContent=S.spoilt.length;
+  const all=allAssets();
+  if(g('ds-total'))g('ds-total').textContent=all.length;
+  if(g('ds-active'))g('ds-active').textContent=all.filter(a=>['In Use','Active','Valid','OK'].includes(a.status)).length;
+  if(g('ds-due'))g('ds-due').textContent=all.filter(a=>['Due for Service','Service Due','Expiring Soon'].includes(a.status)).length;
+  if(g('ds-alerts'))g('ds-alerts').textContent=S.alerts.filter(a=>a.type==='red'||a.type==='amber').length;
+  const nb=g('nb-alerts');if(nb){nb.textContent=S.alerts.filter(a=>a.type==='red'||a.type==='amber').length;nb.className='nbadge'+(S.alerts.some(a=>a.type==='red')?' red':'')}
+  updateCfg();
+}
+
+// ===== RENDER ALL & ASSET DROPDOWNS =====
+function populateAssetDropdowns(){
+  const all=allAssets();
+  const sel=document.getElementById('asgn-asset-sel');
+  if(sel){
+    const cur=sel.value;
+    sel.innerHTML='<option value="">— Select asset —</option>';
+    all.forEach(a=>sel.add(new Option(a.id+' – '+a.name+(a.reg?' ('+a.reg+')':''),a.id)));
+    if(cur)sel.value=cur;
+  }
+}
+function renderAll(){
+  renderTb('it');
+  renderTb('safety');
+  renderTb('vehicles');
+  renderTb('documents');
+  renderRecv();
+  renderAsgn();
+  renderMov();
+  renderMaint();
+  renderSpoilt();
+  renderAlerts();
+  renderDashActivity();
+  renderCharts();
+  updateCounts();
+  populateAssetDropdowns();
+}
+function attachHTML(atts){return attachHTMLViewable(atts)}
+
+function viewFile(nameEnc,src){
+  const name=decodeURIComponent(nameEnc);
+  const viewer=document.getElementById('file-viewer');
+  const content=document.getElementById('fv-content');
+  document.getElementById('fv-name').textContent=name;
+  if(src.startsWith('data:image')||src.match(/\.(png|jpg|jpeg|gif|webp)/i)){
+    content.innerHTML=`<img src="${src}" alt="${name}">`;
+  } else if(src.startsWith('data:application/pdf')||src.match(/\.pdf/i)){
+    content.innerHTML=`<iframe src="${src}"></iframe>`;
+  } else {
+    content.innerHTML=`<div style="color:#fff;background:#333;padding:20px;border-radius:8px;max-width:600px;word-break:break-all"><strong>${name}</strong><br><br><a href="${src}" target="_blank" style="color:#7aadff">Open in new tab ↗</a></div>`;
+  }
+  viewer.classList.add('open');
+}
+function closeViewer(){document.getElementById('file-viewer').classList.remove('open')}
+
+// ===== SAVE OPERATIONS =====
+function saveAsset(){
+  const name=document.getElementById('add-name').value.trim();
+  const cat=document.getElementById('add-cat').value||'IT Equipment';
+  if(!name){alert('Please enter an asset name.');return}
+  const base={name,type:document.getElementById('add-type-input').value||document.getElementById('add-type').value,loc:document.getElementById('add-loc').value||'Not specified',serial:document.getElementById('add-serial').value,date:document.getElementById('add-date').value||today(),expiry:document.getElementById('add-expiry').value,notes:document.getElementById('add-notes').value,qty:parseInt(document.getElementById('add-qty').value)||1,dept:document.getElementById('add-dept-input')?document.getElementById('add-dept-input').value:'',attachments:[]};
+  const link=document.getElementById('add-link').value.trim();
+  if(link) base.attachments.push({name:link.slice(0,60),type:'link',url:link});
+  if(S.pendingFileAttach) base.attachments.push(S.pendingFileAttach);
+  if(cat==='IT Equipment'){base.id=nextId(S.assets.it,'IT');base.status='In Storage';base.assigned='';S.assets.it.unshift(base)}
+  else if(cat==='Facility & Safety'){base.id=nextId(S.assets.safety,'SF');base.subcat=document.getElementById('add-subcat-input')?.value||'';base.status='OK';base.lastService='';base.nextService='';S.assets.safety.unshift(base)}
+  else if(cat==='Vehicle'){base.id=nextId(S.assets.vehicles,'VH');base.reg=document.getElementById('add-serial').value;base.assigned='';base.dept='';base.insurance='';base.lastService='';base.nextService='';base.status='Active';S.assets.vehicles.unshift(base)}
+  else if(cat==='Document'){base.id=nextId(S.assets.documents,'DC');base.issuedBy='';base.issueDate=base.date;base.status='Valid';S.assets.documents.unshift(base)}
+  S.pendingFileAttach=null;
+  // Capture cat BEFORE clearing fields
+  const _cat = cat;
+  const _catKey = {'IT Equipment':'it','Facility & Safety':'safety','Vehicle':'vehicles','Document':'documents'}[_cat]||'it';
+  const _saved = S.assets[_catKey][0];
+  // Clear all typed fields so modal is clean for next entry
+  ['add-name','add-serial','add-loc','add-notes','add-link',
+   'add-subcat-input','add-dept-input'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  const qtyEl=document.getElementById('add-qty');if(qtyEl)qtyEl.value=1;
+  const exEl=document.getElementById('add-expiry');if(exEl)exEl.value='';
+  const prevEl=document.getElementById('add-attach-preview');if(prevEl)prevEl.innerHTML='';
+  const fileEl=document.getElementById('add-file-input');if(fileEl)fileEl.value='';
+  const typeInp=document.getElementById('add-type-input');if(typeInp)typeInp.value='';
+  updateAddTypes();
+  closeM('add-modal');
+  renderAll();
+  // Save to cloud and show status
+  showSaveStatus('saving');
+  dbSaveAssets().then(()=>showSaveStatus('saved')).catch(e=>{showSaveStatus('error');console.error(e);});
+}
+
+function saveRecv(){
+  const name=document.getElementById('rv-name').value.trim(),date=document.getElementById('rv-date').value;
+  if(!name||!date){alert('Please fill in item name and date.');return}
+  S.receives.unshift({ref:nextId(S.receives,'RC'),date,name,qty:parseInt(document.getElementById('rv-qty').value)||1,from:document.getElementById('rv-from').value,by:document.getElementById('rv-by').value,purpose:document.getElementById('rv-purpose').value,cat:document.getElementById('rv-cat').value,status:document.getElementById('rv-status').value,notes:document.getElementById('rv-notes').value});
+  ['rv-name','rv-from','rv-by','rv-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('rv-qty').value=1;
+  closeM('recv-modal');renderAll();
+  showSaveStatus('saving');
+  dbSaveOps().then(()=>showSaveStatus('saved')).catch(e=>{showSaveStatus('error');console.error(e);});
+}
+
+function saveMov(){
+  const from=document.getElementById('mov-from').value.trim(),to=document.getElementById('mov-to').value.trim();
+  if(!from||!to){alert('Please fill in From and To locations.');return}
+  const sel=document.getElementById('mov-asset-sel').value;
+  const manual=document.getElementById('mov-asset-manual').value.trim();
+  const a=allAssets().find(x=>x.id===sel);
+  const asset=sel?(a?`${a.id} – ${a.name}${a.reg?' ('+a.reg+')':''}`:sel):manual;
+  const cat=document.getElementById('mov-cat').value;
+  const date=document.getElementById('mov-date').value;
+  const mover=document.getElementById('mov-mover').value;
+  const auth=document.getElementById('mov-auth').value;
+  const status=document.getElementById('mov-status-input').value||'Completed';
+  const reason=document.getElementById('mov-reason').value;
+  S.movement.unshift({ref:nextId(S.movement,'MV'),date,asset,cat,from,to,mover,auth,reason,status});
+  // If moving for service, update asset status
+  if(reason.toLowerCase().includes('service')&&a){a.status=cat==='Vehicle'?'Under Service':'Under Service'}
+  ['mov-asset-manual','mov-from','mov-to','mov-mover','mov-auth','mov-reason'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mov-cat').value='';
+  document.getElementById('mov-asset-sel').innerHTML='<option value="">— Select category first —</option>';
+  // Persist to Supabase
+  closeM('mov-modal');renderAll();
+  showSaveStatus('saving');
+  dbSaveOps().then(()=>showSaveStatus('saved')).catch(e=>{showSaveStatus('error');console.error(e);});
+}
+
+function saveMaint(){
+  const assetSel=document.getElementById('mn-asset-sel').value;
+  let asset=document.getElementById('mn-asset').value.trim();
+  if(!asset&&assetSel){const a=allAssets().find(x=>x.id===assetSel);asset=a?`${a.id} – ${a.name}${a.reg?' ('+a.reg+')':''}`:assetSel}
+  const date=document.getElementById('mn-date').value;
+  if(!asset||!date){alert('Please fill in asset and date.');return}
+  const type=document.getElementById('mn-type-input').value||'Servicing';
+  const by=document.getElementById('mn-by').value||'Not specified';
+  const result=document.getElementById('mn-result-input').value||'Completed';
+  const status=document.getElementById('mn-status-input').value||'Completed';
+  const cat=document.getElementById('mn-cat').value||'Other';
+  let cost='';
+  if(document.getElementById('mn-charge-toggle').checked){
+    const amt=document.getElementById('mn-charge-amt').value;
+    const cur=document.getElementById('mn-charge-cur').value||'GHS';
+    const ref=document.getElementById('mn-charge-ref').value;
+    if(amt) cost=`${cur} ${parseFloat(amt).toFixed(2)}${ref?' ('+ref+')':''}`;
+  }
+  const ref=nextId(S.maintenance,'MT');
+  S.maintenance.unshift({ref,date,asset,cat,type,by,result,cost,nextDue:document.getElementById('mn-next').value||'TBD',status,notes:document.getElementById('mn-notes').value});
+  // Auto-log movement for service/repair/replacement types
+  if(['Servicing','Repair','Replacement','Annual Service','Emergency Call-out'].includes(type)){
+    S.movement.unshift({ref:nextId(S.movement,'MV'),date,asset,cat,from:'Company Premises',to:by,mover:S.user.name,auth:S.user.name,reason:type,status:'Completed'});
+  }
+  S.alerts.unshift({type:'green',title:'Maintenance Logged',desc:`${ref} — ${asset}. ${type}. Result: ${result}`,time:'Just now'});
+  // Update asset status based on result
+  if(assetSel){const a=allAssets().find(x=>x.id===assetSel);if(a){if(result==='Pass'||result==='Completed'){if(cat==='Vehicle')a.status='Active';else if(cat==='Facility & Safety')a.status='OK';else if(cat==='IT Equipment')a.status='In Use'}else if(result==='Fail')a.status='Faulty'}}
+  ['mn-asset','mn-by','mn-notes','mn-charge-amt','mn-charge-ref'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  ['mn-next'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  document.getElementById('mn-asset-sel').value='';
+  document.getElementById('mn-charge-toggle').checked=false;
+  document.getElementById('mn-charge-fields').style.display='none';
+  // Persist to Supabase
+  dbSaveMaintenance(S.maintenance[0]);
+  if(S.movement.length) dbSaveMovement(S.movement[0]);
+  closeM('maint-modal');renderAll();
+}
+
+function saveSpoilt(){
+  const sel=document.getElementById('sp-asset-sel').value;
+  const manual=document.getElementById('sp-asset-manual').value.trim();
+  const assetId=sel||manual;
+  const a=allAssets().find(x=>x.id===assetId);
+  const assetName=a?a.name:(manual||'Unknown asset');
+  const cat=document.getElementById('sp-cat').value||'Other';
+  const reason=document.getElementById('sp-reason-input').value;
+  if(!assetName||!reason){alert('Please select an asset and reason.');return}
+  const date=document.getElementById('sp-date').value;
+  S.spoilt.unshift({ref:nextId(S.spoilt,'SP'),date,assetId,assetName,cat,reason,by:document.getElementById('sp-by').value,auth:document.getElementById('sp-auth').value,replacement:document.getElementById('sp-replace-input').value,notes:document.getElementById('sp-notes').value});
+  // Update asset status
+  if(a){a.status=reason==='Stolen / Lost'?'Lost':reason==='Disposed / Sold'?'Disposed':reason==='End of Life'?'Decommissioned':'Written Off'}
+  S.alerts.unshift({type:'red',title:'Asset Written Off',desc:`${assetId||assetName} — ${reason}`,time:'Just now'});
+  // Persist to Supabase
+  dbSaveSpoilt(S.spoilt[0]);
+  if(a) dbUpdateAssetStatus(a.id, a.status);
+  closeM('spoilt-modal');renderAll();
+}
+
+function saveSvc(){saveMaint()}// service log now routes to maintenance
+
+// ===== DOC ATTACH =====
+let docAttachTarget=null;
+function openDocAttach(id){
+  docAttachTarget=id;
+  let modal=document.getElementById('doc-attach-overlay');
+  if(!modal){
+    modal=document.createElement('div');modal.id='doc-attach-overlay';modal.className='overlay';
+    modal.innerHTML=`<div class="modal"><div class="modal-title">📎 Attach to Document</div><div class="fg"><label class="flabel">Upload File (PDF / Image)</label><div class="attach-area" onclick="document.getElementById('doc-file-inp').click()"><div style="font-size:20px">📎</div><div class="attach-label">Click to select file</div></div><input type="file" id="doc-file-inp" style="display:none" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp" onchange="handleDocFile(event)"></div><div class="fg" style="margin-top:10px"><label class="flabel">Or paste a link</label><input id="doc-link-inp" type="text" placeholder="https://drive.google.com/..."></div><div id="doc-attach-preview" class="attachment-list" style="margin-top:8px"></div><div class="faction"><button class="btn" onclick="closeM('doc-attach-overlay')">Cancel</button><button class="btn btn-primary" onclick="saveDocAttach()">Attach</button></div></div>`;
+    modal.addEventListener('click',e=>{if(e.target===modal)closeM('doc-attach-overlay')});
+    document.body.appendChild(modal);
+  }
+  document.getElementById('doc-link-inp').value='';
+  document.getElementById('doc-attach-preview').innerHTML='';
+  openM('doc-attach-overlay');
+}
+let pendingDocFile=null;
+function handleDocFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{pendingDocFile={name:f.name,type:'file',dataUrl:ev.target.result,url:'#'};document.getElementById('doc-attach-preview').innerHTML=`<div class="att-item"><span class="att-icon">📄</span><span class="att-name">${f.name}</span></div>`};r.readAsDataURL(f)}
+function handleFileAdd(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{S.pendingFileAttach={name:f.name,type:'file',dataUrl:ev.target.result,url:'#'};document.getElementById('add-attach-preview').innerHTML=`<div class="att-item"><span class="att-icon">📄</span><span class="att-name">${f.name}</span></div>`};r.readAsDataURL(f)}
+function saveDocAttach(){
+  const doc=S.assets.documents.find(d=>d.id===docAttachTarget);if(!doc)return;
+  if(pendingDocFile){doc.attachments.push(pendingDocFile);pendingDocFile=null}
+  const link=document.getElementById('doc-link-inp').value.trim();
+  if(link) doc.attachments.push({name:link.slice(0,50),type:'link',url:link});
+  closeM('doc-attach-overlay');renderTb('documents');
+}
+
+// ===== ASSET DETAIL MODAL =====
+function openAssetDetail(type,id){
+  const data=S.assets[type];const a=data&&data.find(x=>x.id===id);if(!a)return;
+  document.getElementById('ad-title').textContent=a.name;
+  document.getElementById('ad-subtitle').textContent=a.id+(a.serial?' · '+a.serial:a.reg?' · '+a.reg:'');
+  document.getElementById('ad-status-badge').innerHTML=sb(a.status||'—');
+  // Build detail fields
+  const fields=[];
+  if(type==='it'){fields.push(['Type',a.type],['Location',a.loc],['Department',a.dept||'—'],['Date Acquired',a.date||'—'],['Expiry',a.expiry||'—'],['Quantity',a.qty||1])}
+  if(type==='safety'){fields.push(['Sub-category',a.subcat||a.type],['Location',a.loc],['Quantity',a.qty],['Last Service',a.lastService||'—'],['Next Service',a.nextService||'—'])}
+  if(type==='vehicles'){fields.push(['Registration',a.reg],['Assigned To',a.assigned],['Department',a.dept||'—'],['Insurance Expiry',a.insurance||'—'],['Last Service',a.lastService||'—'],['Next Service',a.nextService||'—'])}
+  if(type==='documents'){fields.push(['Type',a.type],['Issued By',a.issuedBy||'—'],['Issue Date',a.issueDate||'—'],['Expiry',a.expiry||'—'])}
+  document.getElementById('ad-grid').innerHTML=fields.map(([l,v])=>`<div class="detail-field"><div class="detail-label">${l}</div><div class="detail-value">${v}</div></div>`).join('');
+  // Maintenance history
+  const mhist=S.maintenance.filter(m=>m.asset&&m.asset.includes(a.id));
+  const mhtml=mhist.length?`<div style="margin-bottom:10px"><div class="detail-label" style="margin-bottom:6px">Maintenance History (${mhist.length})</div>${mhist.slice(0,3).map(m=>`<div style="font-size:11px;padding:5px 8px;background:var(--surface2);border-radius:5px;margin-bottom:4px">${m.date} — ${m.type} by ${m.by} — ${sb(m.result)}</div>`).join('')}</div>`:'';
+  // Assignments
+  const ahist=S.assignments.filter(x=>x.assetId===a.id&&x.status==='Assigned');
+  const ahtml=ahist.length?`<div style="margin-bottom:10px"><div class="detail-label" style="margin-bottom:6px">Currently Assigned To</div>${ahist.map(x=>`<div style="font-size:12px;font-weight:600;color:var(--blue)">${x.to} (${x.dept||'—'}) — since ${x.date}</div>`).join('')}</div>`:'';
+  document.getElementById('ad-notes-section').innerHTML=mhtml+ahtml+(a.notes?`<div class="detail-label" style="margin-bottom:4px">Notes</div><div style="font-size:12px;color:var(--text2)">${a.notes}</div>`:'');
+  document.getElementById('ad-attachments').innerHTML=a.attachments&&a.attachments.length?`<div class="detail-label" style="margin-bottom:6px">Attachments</div>${attachHTMLViewable(a.attachments)}`:'';
+  // Edit button
+  const editBtn=document.getElementById('ad-edit-btn');
+  if(editBtn){
+    if(type==='vehicles'){editBtn.onclick=()=>{closeM('asset-detail-modal');openVehSvc(a.id)};editBtn.textContent='🔧 Log Service'}
+    else{editBtn.onclick=()=>{closeM('asset-detail-modal');prefillMaint(a.id+' – '+a.name);document.getElementById('mn-cat').value=type==='it'?'IT Equipment':type==='safety'?'Facility & Safety':type==='documents'?'Document':'Other';openM('maint-modal')};editBtn.textContent='🛠 Log Maintenance'}
+  }
+  openM('asset-detail-modal');
+}
+
+// ===== STATUS CHANGE =====
+let _scTarget={cat:null,id:null};
+const statusOptions={
+  it:['In Use','In Storage','Under Service','Decommissioned','Lost','Faulty','Written Off'],
+  safety:['OK','Due for Service','Under Service','Faulty','Written Off'],
+  vehicles:['Active','Service Due','Under Service','Decommissioned','Off Road','Faulty'],
+  documents:['Valid','Expiring Soon','Expired','Pending Renewal','Cancelled']
+};
+function openStatusChange(cat,id){
+  const arr=S.assets[cat];const asset=arr&&arr.find(a=>a.id===id);if(!asset)return;
+  _scTarget={cat,id};
+  document.getElementById('status-asset-name').textContent=asset.id+' — '+asset.name;
+  const opts=statusOptions[cat]||['Active','Inactive','Decommissioned'];
+  document.getElementById('status-new').innerHTML=opts.map(o=>`<option${o===asset.status?' selected':''}>${o}</option>`).join('');
+  document.getElementById('status-note').value='';
+  openM('status-modal');
+}
+function applyStatusChange(){
+  const {cat,id}=_scTarget;
+  const arr=S.assets[cat];const asset=arr&&arr.find(a=>a.id===id);if(!asset)return;
+  const newStatus=document.getElementById('status-new').value;
+  const note=document.getElementById('status-note').value;
+  const old=asset.status;
+  asset.status=newStatus;
+  // If written off, log to spoilt
+  if(['Decommissioned','Lost','Written Off'].includes(newStatus)){
+    S.spoilt.unshift({ref:nextId(S.spoilt,'SP'),date:today(),assetId:asset.id,assetName:asset.name,cat:cat==='it'?'IT Equipment':cat==='safety'?'Facility & Safety':cat==='vehicles'?'Vehicle':'Document',reason:newStatus,by:S.user.name,auth:S.user.name,replacement:'No',notes:note||'Status changed via system'});
+  }
+  S.alerts.unshift({type:'blue',title:'Status Updated',desc:asset.id+' – '+asset.name+': '+old+' → '+newStatus+(note?' ('+note+')':''),time:'Just now'});
+  // Persist to Supabase
+  dbUpdateAssetStatus(asset.id, newStatus);
+  closeM('status-modal');renderAll();
+}
+
+// ===== ASSIGNED ITEMS VIEW =====
+function renderAsgnView(){
+  const s=(document.getElementById('asgn-view-search')||{value:''}).value.toLowerCase();
+  const cat=(document.getElementById('asgn-view-cat')||{value:''}).value;
+  const active=S.assignments.filter(a=>['Active','Assigned'].includes(a.status)&&(!s||(a.to+a.assetName+a.assetId).toLowerCase().includes(s))&&(!cat||a.cat===cat));
+  const el=document.getElementById('asgn-view-list');
+  const count=document.getElementById('asgn-view-count');
+  if(count) count.textContent=active.length+' active assignment'+(active.length!==1?'s':'');
+  if(!el)return;
+  if(!active.length){el.innerHTML='<p style="color:var(--text3);font-size:12px;text-align:center;padding:20px">No active assignments.</p>';return}
+  el.innerHTML=active.map(a=>`<div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border)"><div style="flex:1"><div style="font-size:12px;font-weight:800">${a.assetName}</div><div style="font-size:10px;color:var(--text3);margin-top:2px">${a.assetId} · ${a.cat}</div></div><div style="text-align:right"><div style="font-size:12px;font-weight:600;color:var(--blue)">${a.to}</div><div style="font-size:10px;color:var(--text3)">${a.dept||'—'} · ${a.date}</div></div><div>${sb(a.status)}</div></div>`).join('');
+}
+
+// ===== THEME =====
+function setTheme(cls){
+  document.body.className=document.body.className.replace(/theme-\S+|role-\S+/g,'').trim();
+  if(cls)document.body.classList.add(cls);
+  // Reapply role class
+  if(S.user&&S.user.role) document.body.classList.add('role-'+S.user.role);
+  ['theme-default','theme-dark','theme-ocean','theme-forest'].forEach(id=>{
+    const btn=document.getElementById(id);if(!btn)return;
+    const active=(cls===''&&id==='theme-default')||(cls&&id===cls);
+    btn.style.borderColor=active?'var(--blue-mid)':'';
+    btn.style.background=active?'var(--blue-bg)':'';
+    btn.style.color=active?'var(--blue)':'';
+  });
+  try{localStorage.setItem('ims-theme',cls)}catch(e){}
+}
+
+// ===== CHARTS =====
+function renderCharts(){
+  const counts={IT:S.assets.it.length,'Facility':S.assets.safety.length,'Vehicles':S.assets.vehicles.length,'Documents':S.assets.documents.length};
+  const colors={IT:'var(--blue-mid)',Facility:'var(--red-mid)',Vehicles:'var(--amber-mid)',Documents:'var(--purple-mid)'};
+  const maxC=Math.max(...Object.values(counts),1);
+  const chartEl=document.getElementById('chart-cat');
+  if(chartEl){chartEl.innerHTML=Object.entries(counts).map(([k,v])=>`<div class="bar-col"><div class="bar-val">${v}</div><div class="bar-fill" style="height:${Math.round((v/maxC)*90)}px;background:${colors[k]}"></div><div class="bar-lbl">${k}</div></div>`).join('')}
+  const canvas=document.getElementById('chart-status');if(!canvas)return;
+  const all=allAssets();
+  const sg={Active:0,Attention:0,Issues:0,Other:0};
+  all.forEach(a=>{if(['In Use','Active','Valid','OK'].includes(a.status))sg.Active++;else if(['Due for Service','Service Due','Expiring Soon','Under Service'].includes(a.status))sg.Attention++;else if(['Decommissioned','Expired','Fail','Faulty','Written Off','Lost'].includes(a.status))sg.Issues++;else sg.Other++});
+  const pc={Active:'#1c9848',Attention:'#c67800',Issues:'#c82222',Other:'#888678'};
+  const total=Object.values(sg).reduce((a,b)=>a+b,0)||1;
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,120,120);
+  let start=0;
+  Object.entries(sg).forEach(([k,v])=>{if(!v)return;const slice=(v/total)*Math.PI*2;ctx.beginPath();ctx.moveTo(60,60);ctx.arc(60,60,55,start,start+slice);ctx.closePath();ctx.fillStyle=pc[k];ctx.fill();start+=slice});
+  const leg=document.getElementById('chart-status-legend');
+  if(leg)leg.innerHTML=Object.entries(sg).map(([k,v])=>`<div class="pie-leg-item"><div class="pie-dot" style="background:${pc[k]}"></div><span style="color:var(--text2)">${k}</span><strong style="margin-left:auto;padding-left:12px">${v}</strong></div>`).join('');
+}
+
+
+// ===== SAVE ASSIGNMENT =====
+function saveAsgn(){
+  const to=document.getElementById('asgn-to').value.trim();
+  if(!to){alert('Please enter the name of the person being assigned to.');return}
+  const sel=document.getElementById('asgn-asset-sel');
+  const assetId=(sel&&sel.value)||document.getElementById('asgn-asset-manual').value.trim();
+  if(!assetId){alert('Please select or type an asset.');return}
+  const found=allAssets().find(a=>a.id===assetId);
+  const assetName=found?found.name:assetId;
+  const catMap={'IT':'IT Equipment','SF':'Facility & Safety','VH':'Vehicle','DC':'Document'};
+  const cat=found?(catMap[assetId.slice(0,2)]||'Other'):'Other';
+  if(found){
+    // Set asset status to clearly indicate it is assigned/in use
+    if(cat==='IT Equipment') found.status='In Use';
+    else if(cat==='Vehicle') found.status='Active';
+    else if(cat==='Facility & Safety') found.status='Assigned';
+    else found.status='Assigned';
+  }
+  const date=document.getElementById('asgn-date').value||today();
+  const dept=document.getElementById('asgn-dept').value||'';
+  const cond=document.getElementById('asgn-cond').value||'Good';
+  const notes=document.getElementById('asgn-notes').value||'';
+  const ref=nextId(S.assignments,'AS');
+  S.assignments.unshift({ref,date,assetId,assetName,cat,to,dept,cond,notes,status:'Assigned'});
+  S.movement.unshift({
+    ref:nextId(S.movement,'MV'),date,
+    asset:assetId+(assetName&&assetName!==assetId?' – '+assetName:''),
+    cat,from:'Storage / Previous Location',to,
+    mover:S.user.name,auth:S.user.name,
+    reason:'Assignment to '+to,status:'Completed'
+  });
+  S.alerts.unshift({type:'green',title:'Asset Assigned',
+    desc:ref+' — '+(assetName||assetId)+' → '+to,time:'Just now'});
+  ['asgn-to','asgn-notes','asgn-asset-manual'].forEach(id=>{
+    const e=document.getElementById(id);if(e)e.value='';
+  });
+  if(sel)sel.value='';
+  // Persist to Supabase
+  dbSaveAssignment(S.assignments[0]);
+  if(S.movement.length) dbSaveMovement(S.movement[0]);
+  closeM('asgn-modal');renderAll();
+}
+
+// ===== EXPORT =====
+function exportXLSX(type){
+  // Managers can only download their own department's data
+  const isMgr=S.user&&S.user.role==='manager';
+  const mgDept=isMgr?S.user.dept:'';
+  function deptOk(a){return!isMgr||!a||(a.dept===mgDept||a.dept==='All / Company-wide'||!a.dept);}
+  let headers=[],data=[];
+  if(type==='it'){headers=['ID','Name','Type','Location','Status','Serial','Date','Notes'];data=S.assets.it.filter(deptOk).map(a=>[a.id,a.name,a.type,a.loc,a.status,a.serial||'',a.date,a.notes||''])}
+  else if(type==='safety'){headers=['ID','Item','Sub-category','Location','Qty','Last Service','Next Service','Status','Notes'];data=S.assets.safety.filter(deptOk).map(a=>[a.id,a.name,a.subcat||a.type,a.loc,a.qty,a.lastService||'',a.nextService||'',a.status,a.notes||''])}
+  else if(type==='vehicles'){headers=['ID','Vehicle','Reg No','Assigned','Insurance Expiry','Last Service','Next Service','Status','Notes'];data=S.assets.vehicles.filter(deptOk).map(a=>[a.id,a.name,a.reg,a.assigned,a.insurance,a.lastService,a.nextService,a.status,a.notes||''])}
+  else if(type==='documents'){headers=['ID','Document','Type','Issued By','Issue Date','Expiry','Status','Notes'];data=S.assets.documents.filter(deptOk).map(a=>[a.id,a.name,a.type,a.issuedBy||'',a.issueDate||'',a.expiry||'',a.status,a.notes||''])}
+  else if(type==='receive'){headers=['Ref','Date','Item','Qty','From','By','Purpose','Category','Status','Notes'];data=S.receives.map(r=>[r.ref,r.date,r.name,r.qty,r.from||'',r.by||'',r.purpose,r.cat,r.status,r.notes||''])}
+  else if(type==='assignments'){headers=['Ref','Date','Asset ID','Asset Name','Category','Assigned To','Department','Condition','Notes','Status'];data=S.assignments.map(a=>[a.ref,a.date,a.assetId,a.assetName,a.cat,a.to,a.dept||'',a.cond,a.notes||'',a.status])}
+  else if(type==='movement'){headers=['Ref','Date','Asset','Category','From','To','Moved By','Authorised By','Reason','Status'];data=S.movement.map(m=>[m.ref,m.date,m.asset,m.cat,m.from,m.to,m.mover||'',m.auth||'',m.reason||'',m.status])}
+  else if(type==='maintenance'){headers=['Ref','Date','Asset','Category','Type','Performed By','Result','Cost','Next Due','Status','Notes'];data=S.maintenance.map(m=>[m.ref,m.date,m.asset,m.cat,m.type,m.by||'',m.result,m.cost||'',m.nextDue||'',m.status,m.notes||''])}
+  else if(type==='spoilt'){headers=['Ref','Date','Asset ID','Asset Name','Category','Reason','Reported By','Authorised By','Replacement?','Notes'];data=S.spoilt.map(s=>[s.ref,s.date,s.assetId||'',s.assetName,s.cat,s.reason,s.by||'',s.auth||'',s.replacement||'',s.notes||''])}
+  else if(type==='alerts'){headers=['Type','Title','Description','Time'];data=S.alerts.map(a=>[a.type,a.title,a.desc,a.time])}
+  const tsv=[headers,...data].map(r=>r.map(c=>String(c).replace(/\t/g,' ')).join('\t')).join('\n');
+  const blob=new Blob(['\uFEFF'+tsv],{type:'text/tab-separated-values;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;
+  a.download=(S.company||'inventory')+'_'+type+'_'+today()+'.xls';a.click();URL.revokeObjectURL(url);
+}
+
+// ===== NAV & MODAL =====
+function nav(pg,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+  const p=document.getElementById('page-'+pg);if(p)p.classList.add('active');
+  if(el)el.classList.add('active');
+  if(pg==='settings')setTimeout(updateJBStatus,50);
+}
+function openM(id){
+  const el=document.getElementById(id);if(!el)return;
+  el.classList.add('open');
+  if(id==='asgn-view-modal'){renderAsgnView();return}
+  // Auto-set all date fields to today (except expiry/renewal which user types)
+  const dateFields={
+    'add-modal':['add-date'],
+    'recv-modal':['rv-date'],
+    'asgn-modal':['asgn-date'],
+    'mov-modal':['mov-date'],
+    'maint-modal':['mn-date'],
+    'veh-svc-modal':['vsvc-date'],
+    'spoilt-modal':['sp-date']
+  };
+  (dateFields[id]||[]).forEach(fid=>{
+    const f=document.getElementById(fid);if(f)f.value=today();
+  });
+  // Also repopulate asset dropdowns when assignment modal opens
+  if(id==='asgn-modal') populateAssetDropdowns();
+}
+function closeM(id){const el=document.getElementById(id);if(el)el.classList.remove('open')}
+document.querySelectorAll('.overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+
+// ===== INIT (runs after full DOM is ready) =====
+// ===== JSONBIN SETTINGS HELPERS =====
+// ===== SETTINGS PIN =====
+function openSettings(el){
+  const pin = localStorage.getItem('ims-settings-pin');
+  if(!pin){
+    // No PIN set yet — go straight in and prompt to set one
+    nav('settings', el);
+    setTimeout(()=>{
+      const msg = document.getElementById('settings-pin-setup-msg');
+      if(msg) msg.style.display='block';
+    }, 100);
+    return;
+  }
+  // PIN exists — show prompt
+  document.getElementById('settings-pin-input').value='';
+  document.getElementById('settings-pin-err').style.display='none';
+  document.getElementById('settings-pin-modal')._navEl = el;
+  openM('settings-pin-modal');
+  setTimeout(()=>document.getElementById('settings-pin-input').focus(), 200);
+}
+function checkSettingsPIN(){
+  const pin = localStorage.getItem('ims-settings-pin');
+  const entered = document.getElementById('settings-pin-input').value;
+  if(entered === pin){
+    closeM('settings-pin-modal');
+    const el = document.getElementById('settings-pin-modal')._navEl;
+    nav('settings', el || document.getElementById('nav-settings'));
+  } else {
+    document.getElementById('settings-pin-err').style.display='block';
+    document.getElementById('settings-pin-input').value='';
+    document.getElementById('settings-pin-input').focus();
+  }
+}
+function saveSettingsPIN(){
+  const np = document.getElementById('set-pin-new').value;
+  const cp = document.getElementById('set-pin-confirm').value;
+  if(!np || np.length < 4){alert('PIN must be at least 4 characters.');return;}
+  if(np !== cp){alert('PINs do not match.');return;}
+  localStorage.setItem('ims-settings-pin', np);
+  document.getElementById('set-pin-new').value='';
+  document.getElementById('set-pin-confirm').value='';
+  document.getElementById('settings-pin-setup-msg').style.display='none';
+  alert('Settings PIN saved! You will need this PIN to access Settings next time.');
+}
+function removeSettingsPIN(){
+  if(!confirm('Remove the Settings PIN? Anyone with Admin access will be able to open Settings freely.'))return;
+  localStorage.removeItem('ims-settings-pin');
+  alert('PIN removed.');
+}
+
+async function saveJBKey(){
+  const k=document.getElementById('set-jb-key').value.trim();
+  if(!k){alert('Please enter your JSONBin Master Key.');return;}
+  setJBKey(k);
+  document.getElementById('set-jb-key').value='';
+  // Discover and cache all existing bin IDs from JSONBin
+  try{
+    const r=await fetch(`${JSONBIN_BASE}/b?limit=50`,{headers:{'X-Master-Key':k}});
+    if(!r.ok){alert('Invalid Master Key. Check your jsonbin.io account.');setJBKey('');return;}
+    const list=await r.json();
+    for(const item of list){
+      const n=(item.snippetMeta&&item.snippetMeta.name)||'';
+      if(n.startsWith('ims-')){
+        const binName=n.replace('ims-','');
+        setBinId(binName,item.record);
+        console.log('Found bin:',binName,'->',item.record);
+      }
+    }
+  }catch(e){console.warn('Could not search bins:',e);}
+  updateJBStatus();
+  loadAllFromDB().then(()=>alert('JSONBin connected! Data loaded.'));
+}
+function updateJBStatus(){
+  const el=document.getElementById('jb-status');if(!el)return;
+  const k=getJBKey();
+  if(k){
+    const bins=getBinIds();
+    const binCount=Object.keys(bins).length;
+    el.textContent='✓ Connected'+(binCount?' ('+binCount+' bins)':'');
+    el.style.color='var(--green)';
+  } else {
+    el.textContent='Not configured';
+    el.style.color='var(--text3)';
+  }
+}
+async function syncAllToJB(){
+  const k=getJBKey();
+  if(!k){alert('Please enter your JSONBin Master Key first.');return;}
+  const btn=document.querySelector('[onclick="syncAllToJB()"]');
+  if(btn){btn.textContent='⏳ Pushing...';btn.disabled=true;}
+  const statusEl=document.getElementById('jb-sync-status');
+  if(statusEl){statusEl.textContent='';statusEl.style.display='none';}
+  try{
+    await dbSaveAssets();
+    await dbSaveOps();
+    await dbSaveConfig();
+    updateJBStatus();
+    if(statusEl){
+      statusEl.textContent='✅ All data saved to cloud successfully!';
+      statusEl.style.display='block';
+      statusEl.style.color='var(--green)';
+      setTimeout(()=>{statusEl.style.display='none';},5000);
+    }
+  }catch(e){
+    if(statusEl){
+      statusEl.textContent='❌ Push failed: '+e.message;
+      statusEl.style.display='block';
+      statusEl.style.color='var(--red)';
+    }
+  }
+  if(btn){btn.textContent='⬆ Push to Cloud';btn.disabled=false;}
+}
+
+document.addEventListener('DOMContentLoaded',async function(){
+  updateAddTypes();
+  const atSec=document.getElementById('add-attach-section');if(atSec)atSec.style.display='block';
+  const subRow=document.getElementById('add-subcat-row');if(subRow)subRow.style.display='none';
+  document.querySelectorAll('.overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+  try{const t=localStorage.getItem('ims-theme');if(t)setTheme(t)}catch(e){}
+  try{
+    const k=getJBKey();
+    const el=document.getElementById('set-jb-key');
+    if(el&&k) el.placeholder='Key saved (enter new to replace)';
+  }catch(e){}
+  updateJBStatus();
+
+  // *** Load config from JSONBin BEFORE login so saved passwords work ***
+  const key=getJBKey();
+  if(key){
+    const loginBtn=document.querySelector('#login-screen .btn-primary');
+    if(loginBtn){loginBtn.textContent='Loading...';loginBtn.disabled=true;}
+    try{
+      // First discover all bin IDs from JSONBin (in case localStorage was cleared)
+      const r=await fetch(`${JSONBIN_BASE}/b?limit=50`,{headers:{'X-Master-Key':key}});
+      if(r.ok){
+        const list=await r.json();
+        for(const item of list){
+          const n=(item.snippetMeta&&item.snippetMeta.name)||'';
+          if(n.startsWith('ims-')){setBinId(n.replace('ims-',''),item.record);}
+        }
+      }
+      const config=await jbGet('config');
+      if(config){
+        if(config.password) S.password=config.password;
+        if(config.managerPassword) S.managerPassword=config.managerPassword;
+        if(config.company) S.company=config.company;
+        if(config.branch) S.branch=config.branch;
+        if(config.manager) S.manager=config.manager;
+        const lc=document.getElementById('lc');if(lc&&config.company)lc.textContent=config.company;
+      }
+    }catch(e){console.warn('Pre-login config load failed:',e);}
+    if(loginBtn){loginBtn.textContent='Sign In →';loginBtn.disabled=false;}
+  }
+});
+</script>
+<!-- ASSET DETAIL MODAL -->
+<div class="overlay" id="asset-detail-modal">
+<div class="modal" style="max-width:600px">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:10px">
+    <div>
+      <div class="modal-title" id="ad-title" style="margin-bottom:2px"></div>
+      <div id="ad-subtitle" style="font-size:11px;color:var(--text3)"></div>
+    </div>
+    <div id="ad-status-badge"></div>
+  </div>
+  <div class="detail-grid" id="ad-grid"></div>
+  <div id="ad-attachments" style="margin-bottom:14px"></div>
+  <div id="ad-notes-section"></div>
+  <div class="faction" style="margin-top:12px">
+    <button class="btn" onclick="closeM('asset-detail-modal')">Close</button>
+    <button class="btn btn-primary mgr-hide" id="ad-edit-btn">✎ Edit / Service</button>
+  </div>
+</div>
+</div>
+
+<!-- FILE VIEWER -->
+<div class="file-viewer" id="file-viewer">
+  <button class="fv-close" onclick="closeViewer()">✕</button>
+  <div class="fv-name" id="fv-name"></div>
+  <div id="fv-content"></div>
+</div>
+
+</body>
+</html>
